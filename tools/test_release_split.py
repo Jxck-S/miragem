@@ -112,6 +112,18 @@ def test_pc_selector(td):
     assert open(os.path.join(out6, "MODE"), encoding="utf-8").read().strip() == "experimental"
     assert json.load(open(os.path.join(out6, "appx", "target.json"), encoding="utf-8"))["id"] == "3930br-16.0.4.853"
     assert hashlib_md5(os.path.join(out6, "appx", "gx_bind_soft")) == v2_gx
+    # 3941X/16.0.4.853 CRH (classic + helper): escolhe o alvo proprio (nao 3930br/3940x2/4850x)
+    out7 = run_pc_bundle(td, "3941", "4.9.185-grsec", "CRH.04E00853A_@20261028_02:10",
+                         {"MIRAGEM_TARGET_ENV_OVERRIDE": wrong_v1})
+    env7 = env_lines(os.path.join(out7, "appx", "target.env"))
+    assert env7["id"] == "3941x-16.0.4.853" and env7["ghostlock_version"] == "2"
+    assert env7["stamp_mode"] == "classic" and env7["dance_mode"] == "helper", env7.get("dance_mode")
+    assert env7["model_ids"] == "3941X" and env7["model_numbers"] == "3941X" and env7["model_names"] == "ROKU EXPRESS 4K+"
+    assert env7["lock_optional"] == "0"
+    assert all(k in env7 for k in V2_KEYS)
+    assert open(os.path.join(out7, "MODE"), encoding="utf-8").read().strip() == "experimental"
+    assert json.load(open(os.path.join(out7, "appx", "target.json"), encoding="utf-8"))["id"] == "3941x-16.0.4.853"
+    assert hashlib_md5(os.path.join(out7, "appx", "gx_bind_soft")) == v2_gx
 
 
 def hashlib_md5(path):

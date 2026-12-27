@@ -170,6 +170,45 @@ test('modelo especifico: H536X + PTV24G5YR2CP casa; H000X sozinho, TCL e G000X/E
   assert.equal(validateTargetEnvForDevice(env3930Aeh.replace(/^stamp_shift=.*$/m, 'stamp_shift=8'), { kernel: '4.9.185-grsec', buildInfo: 'AEH.04E00853A_@20261028_02:10', ...hw3930 }).ok, false);
 });
 
+test('3941X (Marlin) CRH.04E00853A: casa so o alvo 3941x-16.0.4.853; AEH/E4H/G6H do mesmo sufixo NAO casam 3941x e 3941X nao casa os outros', () => {
+  const hw3941 = { model: '3941X', modelNumber: '3941X', modelName: 'Roku Express 4K+', modelDisplay: 'Express 4K+' };
+  const crhMeta = dev({ kernel: '4.9.185-grsec', arch: 'armv7', os: '16.0.4', softwareBuild: '853', buildInfo: 'CRH.04E00853A_@20261028_02:10', uname: 'Linux X 4.9.185-grsec armv7l', ...hw3941 });
+  const m3941 = matchTargets(crhMeta, KERNELS);
+  assert.equal(m3941.matched.length, 1);
+  assert.equal(m3941.best.target.id, '3941x-16.0.4.853');
+  assert.equal(targetGhostlockVersion(m3941.best.target), 2);
+  assert.deepEqual(targetModelIds(m3941.best.target), ['3941X']);
+  assert.deepEqual(targetModelNumbers(m3941.best.target), ['3941X']);
+  assert.deepEqual(targetModelNames(m3941.best.target), ['EXPRESS', '4K']);
+  assert.deepEqual(targetHwModels(m3941.best.target), []);
+  assert.equal(validateDerivedTarget(m3941.best.target).ok, true);
+  const env3941 = targetEnvFromTarget(m3941.best.target);
+  assert.match(env3941, /^id=3941x-16\.0\.4\.853$/m);
+  assert.match(env3941, /^ghostlock_version=2$/m);
+  assert.match(env3941, /^stamp_mode=classic$/m);
+  assert.match(env3941, /^dance_mode=helper$/m);
+  assert.match(env3941, /^lock_optional=0$/m);
+  assert.match(env3941, /^model_ids=3941X$/m);
+  assert.match(env3941, /^init_cred=0xc07c3b98$/m);
+  assert.match(env3941, /^ghost_buf=0xc07c3b90$/m);
+  assert.match(env3941, /^init_nsproxy=0xc07c3af8$/m);
+  // mesmo sufixo 04E00853A com build AEH/E4H/G6H NAO casa o alvo 3941x
+  for (const bi of ['AEH.04E00853A_@20261028_02:10', 'E4H.04E00853A_@20261028_02:10', 'G6H.04E00853A_@20261028_02:10']) {
+    const m = matchTargets({ ...crhMeta, buildInfo: bi }, KERNELS);
+    assert.equal(m.matched.every((x) => x.target.id !== '3941x-16.0.4.853'), true, bi);
+  }
+  // e 3941X em build diferente (mesmo modelo) NAO casa nada
+  assert.equal(matchTargets({ ...crhMeta, buildInfo: 'CRH.04E00899A_@20261101_00:00' }, KERNELS).matched.length, 0);
+  // 3941X com builds dos outros alvos (mesmo sufixo) NAO casa nenhum alvo
+  for (const bi of ['AEH.04E00853A_@20261028_02:10', 'E4H.04E00853A_@20261028_02:10', 'G6H.04E00853A_@20261028_02:10']) {
+    assert.equal(matchTargets({ ...crhMeta, buildInfo: bi }, KERNELS).matched.length, 0, bi);
+  }
+  // colisao de sufixo sem build completa: so softwareBuild=853 bloqueia 3941x tambem
+  assert.equal(matchTargets({ kernel: '4.9.185-grsec', arch: 'armv7', os: '16.0.4', softwareBuild: '853', uname: 'Linux X 4.9.185-grsec armv7l', ...hw3941 }, KERNELS).matched.length, 0);
+  // device 3941X sem ECP (modelNumber/modelName vazios): conservador, nao casa
+  assert.equal(matchTargets({ ...crhMeta, modelNumber: '', modelName: '' }, KERNELS).matched.length, 0);
+});
+
 test('Studio/discovery/persistencia: G000X/TCL/H000X nao recebem GhostLock; H536X v1/v2 seguem e target.env leva modelo especifico', () => {
   const leg = KERNELS.targets.find((x) => x.id === 'h536x-15.0.4.5537');
   const v2 = KERNELS.targets.find((x) => x.id === 'h536x-15.3.4.2402');
@@ -327,12 +366,20 @@ test('app BRS: le modelo especifico (roDeviceInfo+ECP pelo IP), H000X sozinho na
       assert.deepEqual(u.model_names, [], f + ':' + u.id);
       assert.equal(u.model_ids.includes('H000X') || u.model_ids.includes('G000X') || u.model_ids.includes('E450AC58R'), false, f + ':' + u.id);
     }
+    const e = doc.targets.find((x) => x.id === '3941x-16.0.4.853');
+    if (e) {
+      assert.deepEqual(e.model_ids, ['3941X'], f + ':' + e.id);
+      assert.deepEqual(e.model_numbers, ['3941X'], f + ':' + e.id);
+      assert.deepEqual(e.model_names, ['ROKU EXPRESS 4K+'], f + ':' + e.id);
+      assert.deepEqual(e.hw_models, [], f + ':' + e.id);
+      assert.equal(e.model_ids.includes('H000X') || e.model_ids.includes('G000X') || e.model_ids.includes('E450AC58R'), false, f + ':' + e.id);
+    }
   }
   // zip embutido atualizado (manifest 1.2.10 preservado)
   const files = unzipSync(BASE_ZIP);
   assert.match(dec.decode(files['manifest']), /build_version=11/);
   assert.equal(dec.decode(files['components/MiragemScene.brs']), brs);
-  for (const f of ['bin/kernels.json', 'bin/targets.json', 'targets.json', 'bin/target.env', 'data/targets/h536x-15.0.4.5537.env', 'data/targets/h536x-15.3.4.2402.env', 'data/targets/3940x2-16.0.4.853.env', 'data/targets/3940x2-16.0.4.853.json', 'data/targets/3930br-16.0.4.853.env', 'data/targets/3930br-16.0.4.853.json', 'data/targets/4850x-16.0.4.853.env', 'data/targets/4850x-16.0.4.853.json']) {
+  for (const f of ['bin/kernels.json', 'bin/targets.json', 'targets.json', 'bin/target.env', 'data/targets/h536x-15.0.4.5537.env', 'data/targets/h536x-15.3.4.2402.env', 'data/targets/3940x2-16.0.4.853.env', 'data/targets/3940x2-16.0.4.853.json', 'data/targets/3930br-16.0.4.853.env', 'data/targets/3930br-16.0.4.853.json', 'data/targets/4850x-16.0.4.853.env', 'data/targets/4850x-16.0.4.853.json', 'data/targets/3941x-16.0.4.853.env', 'data/targets/3941x-16.0.4.853.json']) {
     assert.ok(files[f], 'zip contem ' + f);
   }
   const zt = JSON.parse(dec.decode(files['targets.json']));
@@ -350,6 +397,12 @@ test('app BRS: le modelo especifico (roDeviceInfo+ECP pelo IP), H000X sozinho na
   assert.match(uZipEnv, /^stamp_mode=classic$/m);
   assert.match(uZipEnv, /^dance_mode=helper$/m);
   assert.match(uZipEnv, /^lock_optional=0$/m);
+  const eZipEnv = dec.decode(files['data/targets/3941x-16.0.4.853.env']);
+  assert.match(eZipEnv, /^stamp_mode=classic$/m);
+  assert.match(eZipEnv, /^dance_mode=helper$/m);
+  assert.match(eZipEnv, /^lock_optional=0$/m);
+  assert.match(eZipEnv, /^model_ids=3941X$/m);
+  assert.match(eZipEnv, /^model_names=ROKU EXPRESS 4K\+$/m);
   assert.match(legEnv, /^model_numbers=H536X$/m);
   assert.match(legEnv, /^model_names=PTV24G5YR2CP$/m);
   assert.equal(legEnv.includes('\nghost_buf='), false);

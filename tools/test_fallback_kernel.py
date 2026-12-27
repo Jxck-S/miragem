@@ -235,11 +235,12 @@ def test_ghostlock_split_contract():
     root = _repo_root()
     kj = _load_known()
     assert kj.get("default_target") == "h536x-15.3.4.2402"
-    assert [t["id"] for t in kj["targets"]] == ["h536x-15.0.4.5537", "h536x-15.3.4.2402", "3940x2-16.0.4.853", "3930br-16.0.4.853", "4850x-16.0.4.853"]
+    assert [t["id"] for t in kj["targets"]] == ["h536x-15.0.4.5537", "h536x-15.3.4.2402", "3940x2-16.0.4.853", "3930br-16.0.4.853", "4850x-16.0.4.853", "3941x-16.0.4.853"]
     leg = next(t for t in kj["targets"] if t["id"] == "h536x-15.0.4.5537")
     v2 = next(t for t in kj["targets"] if t["id"] == "h536x-15.3.4.2402")
     t3940 = next(t for t in kj["targets"] if t["id"] == "3940x2-16.0.4.853")
     t4850 = next(t for t in kj["targets"] if t["id"] == "4850x-16.0.4.853")
+    t3941 = next(t for t in kj["targets"] if t["id"] == "3941x-16.0.4.853")
     assert leg["ghostlock_version"] == 1 and v2["ghostlock_version"] == 2
     assert t3940["ghostlock_version"] == 2
     assert t4850["ghostlock_version"] == 2
@@ -266,6 +267,26 @@ def test_ghostlock_split_contract():
     assert t3940.get("model_names") == ["ROKU EXPRESS 4K"], t3940.get("model_names")
     assert t3940.get("hw_models") == [], t3940.get("hw_models")
     assert t3940.get("kernel") == "4.9.185-grsec" and t3940.get("build") == "E4H.04E00853A"
+    # 3941X (Marlin): experimental, helper dance, classic stamp, CRH.04E00853A
+    assert t3941.get("experimental") is True and t3941.get("verified") == ["read", "root", "chroot-escape"]
+    assert t3941.get("stamp_mode") == "classic" and t3941.get("dance_mode") == "helper"
+    assert t3941.get("model_ids") == ["3941X"] and t3941.get("model_numbers") == ["3941X"]
+    assert t3941.get("model_names") == ["ROKU EXPRESS 4K+"] and t3941.get("hw_models") == []
+    assert t3941.get("kernel") == "4.9.185-grsec" and t3941.get("build") == "CRH.04E00853A"
+    assert t3941.get("build_suffix") == "04E00853A" and t3941.get("os") == "16.0.4.853"
+    assert "THUMB2" in t3941.get("kimage", "") and "0xc02081c0" in t3941.get("kimage", "")
+    assert t3941["offsets"]["_stext"] == "0xc02081c0" and t3941["offsets"]["init_cred"] == "0xc07c3b98"
+    assert t3941["offsets"]["ghost_buf"] == "0xc07c3b90" and t3941["offsets"]["task_size"] == "0xbf000000"
+    assert t3941["offsets"]["rb_erase"] == "0xc0382234" and t3941["offsets"]["current_chrooted"] == "0xc02d1c7e"
+    assert len(t3941["offsets"]) == 23 and all(str(v).startswith("0x") for v in t3941["offsets"].values())
+    sr3941 = t3941["superroot"]
+    assert sr3941["grsec_block"] == "0xc07b84d4" and sr3941["grsec_lock"] == "0xc07b8530"
+    assert sr3941["flags"]["grsec_lock"] == "0x5c" and len(sr3941["apply"]) == 12
+    assert sr3941.get("verified") == [] and sr3941.get("lock_optional") is False
+    assert isinstance(t3941.get("note"), str) and t3941.get("note")
+    # nada de firmware/identificador de dispositivo no registro 3941X
+    blob3941 = json.dumps(t3941).lower()
+    assert not any(s in blob3941 for s in ("update.roku", "/dev/mtdblock", "serial")), blob3941[:200]
     t3930aeh = next(t for t in kj["targets"] if t["id"] == "3930br-16.0.4.853")
     assert t3930aeh["ghostlock_version"] == 2 and t3930aeh["stamp_mode"] == "classic"
     assert t3930aeh["stamp_shift"] == 0 and t3930aeh.get("stamp_iov") is None
@@ -394,6 +415,20 @@ def test_ghostlock_split_contract():
     assert "\nmodel_numbers=\n" in env_4850 and "\nmodel_names=\n" in env_4850
     assert "\nlock_optional=0\n" in env_4850
     assert "\ninit_nsproxy=0xc0a17f1c\n" in env_4850 and "\ninit_cred=0xc0a17fbc\n" in env_4850
+    env_3941 = open(os.path.join(app, "data", "targets", "3941x-16.0.4.853.env"), encoding="utf-8").read()
+    assert "\nid=3941x-16.0.4.853\n" in env_3941 and "\nghostlock_version=2\n" in env_3941
+    assert "\nstamp_mode=classic\n" in env_3941 and "\ndance_mode=helper\n" in env_3941
+    assert "\nmodel=Roku Express 4K+ 3941X (Marlin)\n" in env_3941
+    assert "\nmodel_ids=3941X\n" in env_3941 and "\nmodel_numbers=3941X\n" in env_3941
+    assert "\nmodel_names=ROKU EXPRESS 4K+\n" in env_3941 and "\nhw_models=\n" in env_3941
+    assert "\nlock_optional=0\n" in env_3941 and "\nbuild=CRH.04E00853A\n" in env_3941
+    assert "\nbuild_suffix=04E00853A\n" in env_3941 and "\nkernel=4.9.185-grsec\n" in env_3941
+    assert "\n_stext=0xc02081c0\n" in env_3941 and "\ninit_cred=0xc07c3b98\n" in env_3941
+    assert "\nghost_buf=0xc07c3b90\n" in env_3941 and "\ninit_nsproxy=0xc07c3af8\n" in env_3941
+    assert "\ngrsec_block=0xc07b84d4\n" in env_3941 and "\ngrsec_lock=0xc07b8530\n" in env_3941
+    assert "\nflag.grsec_lock=0x5c\n" in env_3941
+    for k in v2keys:
+        assert ("\n%s=" % k) in env_3941
     # hashes legacy 1.2.0 preservados (app e tools)
     import hashlib
     for rel, exp in (("apps/miragem-roku/bin/legacy_h536x/gx_bind_soft", "99f5bbc5174afe917fd04425ad389003"),
@@ -436,6 +471,7 @@ int main(int argc, char **argv){
         t3940 = open(os.path.join(root, "apps", "miragem-roku", "data", "targets", "3940x2-16.0.4.853.env"), encoding="utf-8").read()
         t3930aeh = open(os.path.join(root, "apps", "miragem-roku", "data", "targets", "3930br-16.0.4.853.env"), encoding="utf-8").read()
         t4850 = open(os.path.join(root, "apps", "miragem-roku", "data", "targets", "4850x-16.0.4.853.env"), encoding="utf-8").read()
+        t3941 = open(os.path.join(root, "apps", "miragem-roku", "data", "targets", "3941x-16.0.4.853.env"), encoding="utf-8").read()
 
         def run(name, text, want_ok, want_ver=None, want_v2=None, want_stamp=None, want_dance=None, want_iov=None, want_shift=None):
             f = os.path.join(td, name)
@@ -460,6 +496,7 @@ int main(int argc, char **argv){
         run("v2.env", v2, True, 2, 1, 0, 0)
         run("3940x2.env", t3940, True, 2, 1, 1, 0)
         run("4850x.env", t4850, True, 2, 1, 1, 1)
+        run("3941x.env", t3941, True, 2, 1, 1, 1)
         run("v2_helper.env", v2 + "dance_mode=helper\n", True, 2, 1, 0, 1)
         run("3940_helper.env", t3940 + "dance_mode=helper\n", True, 2, 1, 1, 1)
         run("v2_inline.env", v2 + "dance_mode=inline\n", True, 2, 1, 0, 0)
