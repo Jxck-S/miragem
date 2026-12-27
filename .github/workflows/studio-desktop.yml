@@ -3,6 +3,7 @@ name: Studio Desktop
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'studio/**'
       - 'apps/miragem-roku/dist/miragem-roku.zip'
@@ -17,9 +18,42 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # PRs (inclusive forks): validacao rapida e confiavel so com testes no Linux,
+  # sem empacotar Electron nos 3 SOs nem disputar runner macOS.
+  tests:
+    name: Testes (ubuntu)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+
+      - name: Install dependencies (sem scripts nativos; Electron nao e' usado nos testes)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Prepare embedded web resources
+        run: node scripts/prepare-web.mjs
+
+      - name: Run unit/integration tests (explicit tests/*.test.mjs; test-tv is manual)
+        run: npm test
+
+  # Builds completos (artefatos Linux/Windows/macOS) apenas em main/manual.
   desktop:
     name: Electron (${{ matrix.os }})
+    if: github.event_name != 'pull_request'
     strategy:
       fail-fast: false
       matrix:

@@ -2,7 +2,16 @@ name: check
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -26,6 +35,9 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund linkedom
           node tools/test_installer.mjs dist/installer.html
+
+      - name: Gerar ZIP do app Roku (sem recompilar binarios)
+        run: python3 tools/build_parsejson_app.py --no-compile
 
       - name: Testes leves de kernel/targets e selecao de alvo
         run: |

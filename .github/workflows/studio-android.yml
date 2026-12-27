@@ -3,6 +3,7 @@ name: Studio Android APK
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'studio/**'
       - '.github/workflows/studio-android.yml'
@@ -13,6 +14,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   android-apk:
