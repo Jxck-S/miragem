@@ -233,12 +233,13 @@ test('gzip, zImage, xz (hook PC) e raw com marcadores', async () => {
 
 test('kernels.json: split explicito GhostLock v1 legacy 15.0.4 x v2 H536X 15.3.4 x v2 3940X2 16.0.4 x v2 3930BR 16.0.4 e default/latest', () => {
   assert.equal(KERNELS.default_target, 'h536x-15.3.4.2402');
-  assert.equal(KERNELS.targets.length, 5);
+  assert.equal(KERNELS.targets.length, 6);
   const leg = KERNELS.targets.find((t) => t.id === 'h536x-15.0.4.5537');
   const v2 = KERNELS.targets.find((t) => t.id === 'h536x-15.3.4.2402');
   const t3940 = KERNELS.targets.find((t) => t.id === '3940x2-16.0.4.853');
   const t3930aeh = KERNELS.targets.find((t) => t.id === '3930br-16.0.4.853');
   const t4850 = KERNELS.targets.find((t) => t.id === '4850x-16.0.4.853');
+  const t3941 = KERNELS.targets.find((t) => t.id === '3941x-16.0.4.853');
   assert.equal(leg.ghostlock_version, 1);
   assert.equal(v2.ghostlock_version, 2);
   assert.equal(t3940.ghostlock_version, 2);
@@ -298,6 +299,34 @@ test('kernels.json: split explicito GhostLock v1 legacy 15.0.4 x v2 H536X 15.3.4
   assert.equal(t4850.offsets.ghost_buf, '0xc0a17b70');
   assert.equal(t4850.offsets.panic_on_oops, '0xc0a4f76c');
   assert.equal(t4850.offsets.init_nsproxy, '0xc0a17f1c');
+  // 3941X (Marlin): experimental, helper dance, classic stamp, CRH.04E00853A
+  assert.equal(t3941.experimental, true);
+  assert.equal(t3941.ghostlock_version, 2);
+  assert.equal(t3941.stamp_mode, 'classic');
+  assert.equal(t3941.dance_mode, 'helper');
+  assert.equal(t3941.os, '16.0.4.853');
+  assert.equal(t3941.build, 'CRH.04E00853A');
+  assert.equal(t3941.build_suffix, '04E00853A');
+  assert.equal(t3941.kernel, '4.9.185-grsec');
+  assert.deepEqual(t3941.model_ids, ['3941X']);
+  assert.deepEqual(t3941.model_numbers, ['3941X']);
+  assert.deepEqual(t3941.model_names, ['ROKU EXPRESS 4K+']);
+  assert.deepEqual(t3941.hw_models, []);
+  assert.deepEqual(t3941.verified, ['read', 'root', 'chroot-escape']);
+  assert.deepEqual(t3941.superroot.verified, []);
+  assert.equal(t3941.superroot.lock_optional, false);
+  assert.equal(t3941.superroot.grsec_block, '0xc07b84d4');
+  assert.equal(t3941.superroot.grsec_lock, '0xc07b8530');
+  assert.equal(t3941.superroot.flags.grsec_lock, '0x5c');
+  assert.equal(t3941.offsets._stext, '0xc02081c0');
+  assert.equal(t3941.offsets.init_cred, '0xc07c3b98');
+  assert.equal(t3941.offsets.ghost_buf, '0xc07c3b90');
+  assert.equal(t3941.offsets.init_nsproxy, '0xc07c3af8');
+  assert.equal(t3941.offsets.task_size, '0xbf000000');
+  assert.ok(t3941.note && /3941X/i.test(t3941.note));
+  for (const k of [...v2keys, '_stext', 'rb_erase', 'current_chrooted', 'runqueues']) {
+    assert.ok(/^0x[0-9a-fA-F]+$/.test(t3941.offsets[k]), '3941X tem ' + k);
+  }
   assert.equal(t4850.offsets.init_cred, '0xc0a17fbc');
   assert.equal(t4850.superroot.grsec_block, '0xc0a0c4dc');
   assert.equal(t4850.superroot.grsec_lock, '0xc0a0c538');
@@ -361,10 +390,10 @@ test('kernels.json: split explicito GhostLock v1 legacy 15.0.4 x v2 H536X 15.3.4
   assert.equal(mNoModel.matched.length, 0);
   const mGenericModel = matchTargets({ kernel: '4.9.118', arch: 'armv7', os: '15.0.4', softwareBuild: '5537', buildInfo: 'G1G.04E05537A_@20251007', uname: 'Linux X 4.9.118 armv7l', model: 'Roku TV' }, KERNELS);
   assert.equal(mGenericModel.matched.length, 0);
-  // Studio resources espelham a mesma tabela (5 alvos + default)
+  // Studio resources espelham a mesma tabela (6 alvos + default)
   const res = JSON.parse(fs.readFileSync(path.join(STUDIO_DIR, 'www/resources/kernels.json'), 'utf8'));
   assert.equal(res.default_target, 'h536x-15.3.4.2402');
-  assert.deepEqual(res.targets.map((t) => [t.id, t.ghostlock_version]), [['h536x-15.0.4.5537', 1], ['h536x-15.3.4.2402', 2], ['3940x2-16.0.4.853', 2], ['3930br-16.0.4.853', 2], ['4850x-16.0.4.853', 2]]);
+  assert.deepEqual(res.targets.map((t) => [t.id, t.ghostlock_version]), [['h536x-15.0.4.5537', 1], ['h536x-15.3.4.2402', 2], ['3940x2-16.0.4.853', 2], ['3930br-16.0.4.853', 2], ['4850x-16.0.4.853', 2], ['3941x-16.0.4.853', 2]]);
 });
 
 test('kernels.json: matching de alvos, mismatch de kernel/build e validacao de simbolos', () => {

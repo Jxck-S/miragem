@@ -6,7 +6,7 @@ O arquivo de dados é **`kernels.json`** (raiz do repositório).
 O Miragem roda no **Roku OS 15.0.4/15.3.4/16.0.4** por dois caminhos: em **TVs
 Roku com Ginga/DTV Play** (fluxo original) e, **sem Ginga**, pelo app Roku
 **ParseJSON UAF** (`miragem-roku.zip`, `Miragem 1.2.11`, dev mode/sideload). O
-registro (`kernels.json`, 5 alvos) tem entradas verificadas na TV para o
+registro (`kernels.json`, 6 alvos) tem entradas verificadas na TV para o
 **H536X / Philco PTV24G5YR2CP** (kernel **4.9.118 ARMv7** sem KASLR):
 **15.0.4.5537** (build `G1G.04E05537A`, caminho legacy 1.2.0) e **15.3.4.2402**
 (build `DDG.34E02402A`, GhostLock v2 — `ghost_buf`/`init_task`/`init_fs`/
@@ -17,7 +17,9 @@ persistência V2 runtime-config/experimental); para o **Roku Express 4K
 e para o **Roku Express 3930BR/3930X** em **16.0.4.853** (`AEH.04E00853A`,
 `4.9.185-grsec`, `stamp_mode=classic` + `stamp_shift=0`) validação completa
 (read/root/chroot-escape/superroot, fluxo padrão do app 1.2.11 e persistência
-V2 `MODE=experimental` em 2 reboots controlados). Outras builds entram como novas
+V2 `MODE=experimental` em 2 reboots controlados); e o **Roku Express 4K+
+3941X** em **16.0.4.853** (`CRH.04E00853A`) entra como alvo **experimental**,
+fora do catálogo normal (ver §2). Outras builds entram como novas
 entradas em `kernels.json` (basta portar o GhostLock — `docs/PORTING.md`, com
 autoport via uid 501); até lá, o app/instalador deve recusar o GhostLock em
 kernel desconhecido (e o app ParseJSON abre o fallback uid 501 `u501sh` 2223
@@ -421,6 +423,25 @@ loga o motivo e segue com `roDeviceInfo.GetOSVersion()` (que na TV retorna
   marcado `experimental: true` fica fora do catálogo normal do instalador,
   landing e `/api/targets` até completar a validação de chroot/nsproxy/superroot/
   persistência; não reivindicar superroot.
+- **Roku Express 4K+ 3941X (Marlin), OS 16.0.4.853 (build `CRH.04E00853A`,
+  kernel `4.9.185-grsec`, armv7 THUMB2, sem KASLR, base `0xc0208000`/
+  `_stext=0xc02081c0`) — EXPERIMENTAL / fora do catálogo normal
+  (`experimental: true`, alvo `3941x-16.0.4.853`):** validado em read, root e
+  escape de chroot com um GhostLock dance por processo (`dance_mode=helper`,
+  `stamp_mode=classic`; neste kernel o segundo dance no mesmo processo retorna
+  leituras stale, então o modo inline é inutilizável e o helper é obrigatório).
+  Os 23 offsets e o bloco `superroot` (`grsec_block=0xc07b84d4`,
+  `grsec_lock=0xc07b8530`, `ghost_buf=0xc07c3b90` placeholder) foram derivados
+  estaticamente pelo `tools/fallback_kernel.py` do kernel CRH.04E00853A e
+  conferidos contra os símbolos do kallsyms/rosetta do dispositivo. A
+  validação em dispositivo veio do run local `esc2` (processo helper, um dance
+  por processo); o caminho `dance_mode=helper` do upstream ainda não foi
+  reexecutado ponta a ponta neste alvo. **Superroot (`grsec_lock` + 12 flags),
+  `task_nsproxy` e persistência de boot NÃO validados** (helper nsproxy
+  anterior saiu com exit 127);
+  `superroot.verified` vazio e `lock_optional: false`. Nenhum firmware,
+  identificador de dispositivo ou chave; não reivindicar superroot/persistência
+  até um run aprovado no dispositivo.
 - **H536X 15.3.4.2402 (build `DDG.34E02402A`):** validado em root,
   superroot, escape de chroot e root persistente V2 runtime-config em reboot
   real (manager 8090/SSH 22/2222, `attempts=0`, hook restaurado/desativado);
