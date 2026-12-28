@@ -165,15 +165,25 @@ atualize outras TVs para 16.x.
 ## Idioma automático
 
 - `config.json` tem `"lang": "auto"`. No boot o app consulta
-  `roDeviceInfo.GetCurrentLocale()` (ex.: `pt_BR`, `en_US`): locale que
-  começa com `pt` → **Português**; qualquer outro → **Inglês** (log:
+  `roDeviceInfo.GetCurrentLocale()` (ex.: `pt_BR`, `en_US`): `pt*` →
+  **Português**, `es*` → **Espanhol**; qualquer outro → **Inglês** (log:
   `MIRAGEM: lang auto locale='pt_BR' -> pt`).
 - Em **Ajustes** › `Idioma / Language` o usuário pode alternar
-  `AUTO → PT → EN → AUTO`; o override manual é salvo em
+  `AUTO → PT → EN → ES → AUTO`; o override manual é salvo em
   `roRegistrySection("Miragem")` na chave `langMode`. O `lang` antigo do
   registry (escrito automaticamente por versões anteriores) é ignorado para
   o default continuar sendo automático. A tela mostra o modo e o locale
   detectado (`Automático · detectado pt_BR → PT`).
+- No **instalador** (antes do root, sem acesso a Ajustes) a tecla `*` do
+  controle faz a mesma alternância, exceto durante a instalação.
+- Os textos ficam em `components/i18n/<idioma>.brs`, com as mesmas chaves e
+  `{marcadores}` em todos os idiomas. Para adicionar um idioma: copie
+  `en.brs` para `<id>.brs` (função `miragemStrings_<id>`), inclua o script em
+  `MiragemScene.xml`, registre em `appLanguages()`/`stringsFor()` e crie
+  `lang_<id>` em todos os arquivos. `node tools/check_roku_i18n.mjs` confere.
+- Continuam em PT: mensagens vindas do `miragemd`/`apps.sh`, o log
+  `after.log`, os `print` do console e os diagnósticos `dyn*` da descoberta
+  (código sensível ao heap, não alterado).
 
 ## Logo/identidade
 
@@ -194,6 +204,7 @@ atualize outras TVs para 16.x.
 manifest                        título Miragem 1.2.11, ícones/splash, splash_color #E7D2D8
 source/main.brs                 entrypoint (roSGScreen → MiragemScene; shims SGDEX)
 components/MiragemScene.xml/.brs UI manager + instalador (5 abas: Início, Sistema, Controle, Loja, Ajustes)
+components/i18n/pt|en|es.brs     textos do app por idioma
 components/MiragemRow.xml/.brs  linha de lista focável
 components/MiragemTile.xml/.brs card de status
 components/MiragemTask.xml/.brs Task HTTP: GET/POST string, AsyncGetToFile, AsyncPostFromFile
@@ -353,7 +364,7 @@ normal.
   `/api/apps/install` ou `/api/apps/remove`), estado `/api/apps` +
   `/api/apps/slots`, fallback `/api/store/repos`/`/api/store`.
 - **Ajustes**: editar manager/loja/ID (KeyboardDialog), idioma
-  AUTO/PT/EN (auto por `roDeviceInfo.GetCurrentLocale()`), testar,
+  AUTO/PT/EN/ES (auto por `roDeviceInfo.GetCurrentLocale()`), testar,
   restaurar padrões; persistência em `roRegistrySection("Miragem")`.
 
 Defaults em `config.json`: manager `http://127.0.0.1:8090` (funciona em

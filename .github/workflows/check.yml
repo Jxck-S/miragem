@@ -31,6 +31,9 @@ jobs:
       - name: Conferencias (scripts, tags, i18n, links)
         run: node tools/check_site.mjs
 
+      - name: Idiomas do app Roku
+        run: node tools/check_roku_i18n.mjs
+
       - name: Fluxo do instalador (linkedom)
         run: |
           npm install --no-save --no-audit --no-fund linkedom

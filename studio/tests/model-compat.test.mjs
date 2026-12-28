@@ -316,9 +316,11 @@ test('app BRS: le modelo especifico (roDeviceInfo+ECP pelo IP), H000X sozinho na
   // fluxo seguro: aviso de modelo nao validado + coleta uid501, sem GhostLock
   const st = brs.slice(brs.indexOf('sub startParseJsonInstall'), brs.indexOf('sub installerWaitTick'));
   assert.ok(st.includes('deviceModelMatchesAny'));
-  assert.ok(st.includes('Modelo especifico nao validado/ambiguo'));
-  assert.ok(st.includes('talvez compativel'));
-  assert.ok(st.includes('sem GhostLock/offsets estaticos ate modelNumber+modelName+kernel+build casarem'));
+  const pt = read('apps/miragem-roku/components/i18n/pt.brs');
+  assert.ok(st.includes('TF("log_model_warn"'));
+  assert.ok(pt.includes('log_model_warn: "Modelo especifico nao validado/ambiguo'));
+  assert.ok(pt.includes('talvez compativel'));
+  assert.ok(pt.includes('sem GhostLock/offsets estaticos ate modelNumber+modelName+kernel+build casarem'));
   assert.ok(st.includes('info2 = getDeviceInfo()'));
   assert.ok(st.includes('VERSION=" + kvLine(ktxt, "VERSION")'));
   assert.ok(st.includes('UNAME=" + kvLine(ktxt, "UNAME")'));
@@ -326,7 +328,8 @@ test('app BRS: le modelo especifico (roDeviceInfo+ECP pelo IP), H000X sozinho na
   assert.ok(st.includes('startU501Cmd()'));
   assert.ok(st.includes('if kt = invalid then'));
   assert.ok(st.includes('targetModelCompatible(kt, info2, kfull <> "" and Instr(1, ktxt, kfull) > 0)'));
-  assert.ok(st.includes('coleta segura uid501 (uname/kernel/build) e GhostLock NAO executado'));
+  assert.ok(st.includes('startFallback(TF("fb_model"'));
+  assert.ok(pt.includes('coleta segura uid501 (uname/kernel/build) e GhostLock NAO executado'));
   assert.ok(st.includes('if not dynOk and tgt <> invalid then'));
   // autoApplyRoot espera ECP pelo IP antes de decidir alvo estatico
   assert.ok(brs.includes('autoRootWaitEcp'));

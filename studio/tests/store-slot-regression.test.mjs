@@ -44,6 +44,7 @@ test('app Roku 1.2.11: slot picker so oculta seguros, nota/abrir app, reapply e 
   const manifest = read('apps/miragem-roku/manifest');
   assert.ok(manifest.includes('build_version=11'));
   const brs = read('apps/miragem-roku/components/MiragemScene.brs');
+  const strings = ['pt', 'en', 'es'].map((l) => read(`apps/miragem-roku/components/i18n/${l}.brs`));
   assert.ok(brs.includes('m.appVersion = "1.2.11"'));
   assert.ok(brs.includes('if not jsonFlag(sl, "safe") then skip = true'));
   assert.ok(brs.includes('"store_launch"'));
@@ -53,11 +54,10 @@ test('app Roku 1.2.11: slot picker so oculta seguros, nota/abrir app, reapply e 
   assert.ok(brs.includes('apps reapply manual start'));
   assert.equal(brs.includes('apps reapply start (manager root online)'), false, 'nao pode bloquear o status de persistencia no startup');
   for (const key of ['store_slot_note', 'store_slot_note_sub', 'store_launch', 'store_launch_sub']) {
-    const count = (brs.match(new RegExp('\\b' + key + ':', 'g')) || []).length;
-    assert.ok(count >= 2, `${key} deve existir em PT e EN`);
+    assert.ok(strings.every((s) => new RegExp('\\b' + key + ':').test(s)), `${key} deve existir em PT, EN e ES`);
   }
-  assert.ok(/store_slot_sub: "Automático/.test(brs));
-  assert.ok(/store_slot_sub: "Automatic/.test(brs));
+  assert.ok(/store_slot_sub: "Automático/.test(strings[0]));
+  assert.ok(/store_slot_sub: "Automatic /.test(strings[1]));
   // 1.2.10: root persistente V2 direto em rpTask (sem fila lenta) + strings PT/EN
   assert.ok(brs.includes('id="rpTask"') || read('apps/miragem-roku/components/MiragemScene.xml').includes('id="rpTask"'));
   assert.ok(brs.includes('onRpTaskPayload'));
@@ -69,16 +69,15 @@ test('app Roku 1.2.11: slot picker so oculta seguros, nota/abrir app, reapply e 
   assert.ok(brs.includes('rootPersistRowAction'));
   assert.ok(brs.includes('queueRootPersist'));
   assert.ok(brs.includes('rp_confirm_enable_body'));
-  assert.ok(brs.includes('rp_cap_validated'));
-  assert.ok(brs.includes('rp_cap_experimental'));
-  assert.ok(brs.includes('rp_cap_needs_port'));
-  assert.ok(brs.includes('rp_state_not_installed'));
+  assert.ok(strings.every((s) => s.includes('rp_cap_validated:')));
+  assert.ok(strings.every((s) => s.includes('rp_cap_experimental:')));
+  assert.ok(strings.every((s) => s.includes('rp_cap_needs_port:')));
+  assert.ok(strings.every((s) => s.includes('rp_state_not_installed:')));
   for (const key of ['set_rp', 'rp_btn_enable', 'rp_btn_disable', 'rp_confirm_disable_title', 'rp_confirm_experimental_warn', 'rp_toast_enabled']) {
-    const count = (brs.match(new RegExp('\\b' + key + ':', 'g')) || []).length;
-    assert.ok(count >= 2, `${key} deve existir em PT e EN`);
+    assert.ok(strings.every((s) => new RegExp('\\b' + key + ':').test(s)), `${key} deve existir em PT, EN e ES`);
   }
   assert.equal(brs.includes('m.appVersion = "1.2.8"'), false);
-  assert.ok(brs.includes('rp_cap_needs_port') && brs.includes('needs_port'));
+  assert.ok(brs.includes('"rp_cap_" + cap') && brs.includes('needs_port'));
 });
 
 test('root persistente V2 portatil: boot/scripts/after_root/privacy auto/miragemd', () => {

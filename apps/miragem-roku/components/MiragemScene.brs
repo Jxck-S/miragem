@@ -225,7 +225,7 @@ sub loadConfig()
     end if
     m.manager = trimSlash(m.manager)
     m.storeUrl = trimSlash(m.storeUrl)
-    if m.langMode <> "auto" and m.langMode <> "pt" and m.langMode <> "en" then m.langMode = "auto"
+    if not isAppLanguage(m.langMode) then m.langMode = "auto"
     if oldStoreDemo and sec <> invalid then
         sec.Write("store", m.storeUrl)
         sec.Flush()
@@ -254,397 +254,47 @@ function detectLocale() as String
 end function
 
 sub resolveLang()
-    if m.langMode = "pt" then
-        m.lang = "pt"
-        return
-    end if
-    if m.langMode = "en" then
-        m.lang = "en"
+    if m.langMode <> "auto" then
+        m.lang = m.langMode
         return
     end if
     loc = detectLocale()
     m.locale = loc
-    low = LCase(loc)
-    if Left(low, 2) = "pt" then
-        m.lang = "pt"
-    else
-        m.lang = "en"
-    end if
+    m.lang = "en"
+    short = LCase(Left(loc, 2))
+    if isAppLanguage(short) then m.lang = short
     print "MIRAGEM: lang auto locale='"; loc; "' -> "; m.lang
 end sub
 
 ' ---------------------------------------------------------------- strings
 
 sub setupStrings()
-    m.str = {
-        pt: {
-            nav_home: "Início", nav_system: "Sistema",
-            nav_control: "Controle", nav_store: "Loja", nav_settings: "Ajustes",
-            eyebrow: "MIRAGEM · CANAL ROKU",
-            home_title: "Sua TV, outras possibilidades.",
-            home_sub: "Root, diagnóstico, controle e loja de apps em um só app.",
-            system_title: "Sistema",
-            system_sub: "Informações da TV, diagnóstico e logs do gerenciador.",
-            logs_title: "Logs",
-            logs_sub: "Últimas linhas dos logs disponíveis no gerenciador.",
-            control_title: "Controle",
-            control_sub: "Envie teclas ECP e comandos pela API do gerenciador.",
-            store_title: "Loja",
-            store_sub: "Apps do repositório Miragem Apps no GitHub: instale ou remova pelo gerenciador da TV.",
-            settings_title: "Ajustes",
-            settings_sub: "Endereços do manager e da loja, idioma e app padrão.",
-            on: "Ativo", off: "Desligado", offline: "Offline", online: "Online",
-            loading: "Carregando…",
-            tile_root: "ROOT", tile_superroot: "SUPERROOT", tile_shell: "SHELL 2222 · DEV", tile_store: "LOJA",
-            refresh: "Atualizar", open: "Abrir", install: "Instalar", remove: "Remover",
-            view: "Ver", send: "Enviar", edit: "Editar", test: "Testar", reset: "Restaurar",
-            retry: "Tentar", details: "Detalhes", use: "Usar",
-            home_refresh: "Atualizar status",
-            home_system: "Sistema e diagnóstico",
-            home_control: "Controle remoto", home_store: "Loja de apps",
-            manager_online: "Manager online",
-            manager_offline: "Manager offline",
-            manager_offline_sub: "Sem resposta do manager. A loja do GitHub ainda pode ser consultada; instalar/remover apps exige o manager.",
-            logging: "Carregando…",
-            store_refresh: "Atualizar catálogo e apps",
-            store_offline: "Loja offline ou inacessível",
-            store_manager_required: "Manager offline: não dá para instalar ou remover apps agora.",
-            store_no_apps: "Nenhum app disponível no catálogo.",
-            store_installed_tag: "INSTALADO",
-            store_available_tag: "DISPONÍVEL",
-            store_status_installed: "Instalado",
-            store_status_available: "Disponível",
-            store_warning: "Aviso",
-            store_target_hint: "Slot / alvo",
-            store_label_id: "ID",
-            store_label_version: "Versão",
-            store_label_kind: "Tipo",
-            store_label_author: "Autor",
-            store_label_entry: "Entry",
-            store_label_target: "Target",
-            store_label_package: "Pacote",
-            store_label_size: "Tamanho",
-            store_label_md5: "MD5",
-            store_label_repo: "Repositório",
-            store_label_status: "Status",
-            store_label_requires_root: "Requer root",
-            store_label_slot: "Slot",
-            store_yes: "Sim", store_no: "Não",
-            store_detail_hint_install: "OK: escolher slot e instalar · Back: fechar",
-            store_detail_hint_remove: "OK: remover app · Back: fechar",
-            store_fail_title: "Falha na loja",
-            store_ok_title: "Loja",
-            store_feedback_installed: "Instalado:",
-            store_feedback_removed: "Removido:",
-            store_feedback_fail: "Falhou:",
-            store_already: "já estava instalado",
-            store_pkg_both_failed: "Pacote: {pkg} · Instalação: {local}",
-            store_msg_download: "Baixando pacote de",
-            store_msg_uploading: "Enviando pacote de",
-            store_msg_installing: "Instalando",
-            store_msg_removing: "Removendo",
-            store_msg_fallback: "Fallback: instalando sem reenviar pacote:",
-            store_slot_title: "Escolher slot",
-            store_slot_sub: "Automático (recomendado) ou slot oculto seguro (tema/protetor de tela); apps visíveis da Home não são oferecidos; Back cancela.",
-            store_slot_auto: "Automático (slot oculto seguro)",
-            store_slot_auto_desc: "apps.sh escolhe um slot oculto seguro e mantém o ID original para instalar e aparecer na Home/ECP; remova para restaurar.",
-            store_slot_empty: "Nenhum slot oculto seguro livre; use Automático ou atualize.",
-            store_slot_note: "Slots ocultos seguros",
-            store_slot_note_sub: "Instalar usa o mesmo ID do slot (substitui o tema/protetor enquanto instalado); Abrir na Home ou pela linha Abrir app; Remover restaura o original.",
-            store_launch: "Abrir app",
-            store_launch_sub: "ECP /launch/",
-            store_slot_loading: "Carregando slots…",
-            store_slot_kind_theme: "tema",
-            store_slot_kind_screensaver: "protetor de tela",
-            store_slot_kind_app: "app",
-            store_slot_kind_ndk: "ndk",
-            store_slot_kind_other: "slot",
-            store_slot_recommended: "recomendado",
-            store_slot_safe: "seguro",
-            store_slot_hidden: "oculto",
-            store_slot_protected: "protegido",
-            store_slot_used_by: "em uso:",
-            sys_refresh: "Atualizar sistema e diagnóstico",
-            sys_logs: "Abrir logs (miragemd · home-lite · dmesg)",
-            sys_summary: "Resumo do diagnóstico",
-            sys_info_sys: "Sistema",
-            sys_info_mem: "Memória e disco",
-            sys_info_root: "Root e Superroot",
-            sys_info_net: "Rede e DNS",
-            logs_refresh: "Atualizar logs",
-            log_view: "Ver",
-            ctrl_home: "Home", ctrl_back: "Voltar", ctrl_up: "Cima", ctrl_down: "Baixo",
-            ctrl_left: "Esquerda", ctrl_right: "Direita", ctrl_ok: "OK",
-            ctrl_play: "Play/Pause", ctrl_power: "Power", ctrl_volup: "Volume +",
-            ctrl_voldown: "Volume −", ctrl_mute: "Mudo", ctrl_info: "Info",
-            ctrl_replay: "Replay", ctrl_fwd: "Avançar", ctrl_rev: "Retroceder",
-            ctrl_reload: "Recarregar Home",
-            ctrl_query: "Consultar app ativo (active-app)",
-            ctrl_launch: "Abrir app por ID",
-            ctrl_setid: "Definir ID do app…",
-            set_manager: "Manager (TV)", set_store: "Loja de apps (index.json)",
-            set_lang: "Idioma / Language", set_launchid: "ID do app para abrir",
-            set_test: "Testar conexões", set_reset: "Restaurar endereços padrão",
-            set_info: "Configuração",
-            set_reapply: "Reaplicar apps do registro",
-            set_reapply_do: "Reaplicar",
-            reapply_running: "Reaplicando apps do registro…",
-            reapply_fail: "Falha ao reaplicar apps",
-            lang_auto: "Automático",
-            lang_detected: "detectado",
-            lang_pt: "Português (PT)",
-            lang_en: "English (EN)",
-            kb_hint: "Digite o valor e escolha OK", kb_ok: "OK", kb_cancel: "Cancelar",
-            modal_hint: "OK ou Back para fechar",
-            ctrl_fail: "Falha no controle", ctrl_query_title: "App ativo",
-            toast_sent: "Comando enviado", toast_launch: "Abrindo app ",
-            toast_refresh: "Atualizando…", toast_saved: "Configuração salva",
-            toast_offline: "Manager offline", toast_reset: "Endereços padrão restaurados",
-            toast_test: "Testando conexões…",
-            hint_nav: "↑↓ menu · → ou OK entrar · Replay atualizar · Back voltar/sair",
-            hint_content: "↑↓ rolar · OK selecionar · ← menu · Back voltar · Replay atualizar",
-            hint_modal: "OK ou Back para fechar",
-            nav_foot: "miragem 1.2.0" + Chr(10) + "SceneGraph · Roku OS" + Chr(10) + "manager:" + Chr(10),
-            no_internet: "sem conexão",
-            experimental: "EXPERIMENTAL",
-            set_rp: "Root persistente pós-boot (V2)",
-            rp_refresh: "Atualizar diagnóstico da persistência",
-            rp_state_enabled: "Ativado", rp_state_disabled: "Desativado",
-            rp_state_not_installed: "Não instalado", rp_state_partial: "Parcial",
-            rp_state_foreign: "Hook externo",
-            rp_cap_validated: "Mecanismo presente · alvo validado legacy (H536X 15.0.4.5537 v1; 15.3.4.2402 v2 experimental)",
-            rp_cap_experimental: "Mecanismo presente · alvo derivado experimental",
-            rp_cap_needs_port: "Mecanismo presente · sem payload/offsets para este kernel/build",
-            rp_cap_unsupported: "Mecanismo ausente nesta TV/build",
-            rp_btn_enable: "Ativar", rp_btn_disable: "Desativar",
-            rp_pending: "Diagnóstico não carregado",
-            rp_loading: "Consultando persistência…",
-            rp_error: "Falha no diagnóstico",
-            rp_busy: "Operação em andamento…",
-            rp_offline: "Manager offline: não dá para consultar/ativar a persistência agora.",
-            rp_toast_enabled: "Root persistente ativado para o próximo boot (sem reboot).",
-            rp_toast_disabled: "Root persistente desativado; hook removido/restaurado.",
-            rp_fail_title: "Root persistente",
-            rp_confirm_enable_title: "Ativar root persistente (V2)?",
-            rp_confirm_enable_body: "Instala um hook reversível em /nvram/SharedObjectNumPages (lido no boot pelo init script S20nvram_sharedobject ou equivalente detectado). No próximo boot, root/superroot/manager/SSH 22/2222 sobem automaticamente (SSH automático). Nada é reiniciado agora; Desativar remove o hook/restaura o backup. Requer H536X 15.0.4.5537 validado ou alvo derivado experimental com target.env coerente.",
-            rp_confirm_experimental_warn: "AVISO EXPERIMENTAL: kernel/build não validado. Offset errado pode causar freeze/bootloop; limite de 3 tentativas persistente. Só ative com root inicial e aceitando o risco.",
-            rp_confirm_disable_title: "Desativar root persistente?",
-            rp_confirm_disable_body: "Remove o hook /nvram/SharedObjectNumPages (ou restaura o backup .pre) e remove ENABLED. O root atual continua até o próximo reboot; não há reboot automático.",
-            rp_unsupported_title: "Persistência indisponível",
-            rp_unsupported_body: "O hook de boot não está disponível nesta TV/build ou não há payload/offsets coerentes para este kernel/build. Derive o port no Studio/autoport (needs_port) ou use uma build compatível.",
-            rp_foreign_title: "Hook externo detectado",
-            rp_foreign_body: "O arquivo do hook tem conteúdo diferente do Miragem; não foi alterado. Verifique /nvram/SharedObjectNumPages manualmente.",
-            rp_attempts_short: "tentativas",
-            rp_reboot_note: "Sem reboot automático.",
-            set_privacy: "Miragem Privacy (ELF nativo)",
-            pv_refresh: "Atualizar status do Privacy",
-            pv_loading: "Consultando Privacy…",
-            pv_pending: "Status do Privacy não carregado",
-            pv_busy: "Operação do Privacy em andamento…",
-            pv_offline: "Manager offline: não dá para consultar/alterar o Privacy agora.",
-            pv_error: "Falha no Privacy",
-            pv_active: "Ativo", pv_limited: "limitado", pv_disabled: "Desligado",
-            pv_inactive: "Inativo", pv_partial: "Parcial", pv_legacy: "modo legado",
-            pv_not_configured: "Não habilitado no boot",
-            pv_btn_enable: "Ativar proteção",
-            pv_btn_disable: "Desativar e restaurar",
-            pv_toast_enabled: "Privacy ativado e salvo em autostart.conf.",
-            pv_toast_disabled: "Privacy desativado e estado original restaurado.",
-            pv_fail_title: "Miragem Privacy",
-            pv_confirm_enable_title: "Ativar Miragem Privacy?",
-            pv_confirm_enable_body: "Grava a linha allowlist em /nvram/miragem/autostart.conf e executa o ELF nativo agora. No próximo boot, o Privacy é aplicado automaticamente após root+superroot. Em Roku OS 15.3.4 o firewall IPv4 fica em modo sinkhole (limitado, sem IPv6).",
-            pv_confirm_disable_title: "Desativar e restaurar Privacy?",
-            pv_confirm_disable_body: "Remove a linha de /nvram/miragem/autostart.conf, executa o ELF restore (remove firewall/hosts/DNS da sessão e restaura o LinkDB real+overlay pelo backup) e não reaplica no próximo boot.",
-            pv_requires_root: "Requer root+superroot ativos para aplicar o Privacy.",
-            pv_unsupported_title: "Privacy indisponível",
-            pv_unsupported_body: "O ELF miragem-privacy ainda não está instalado em /nvram/miragem/bin. Reaplique/atualize o root persistente ou abra o root para fazer o staging; depois tente de novo.",
-            pv_hint: "OK confirma · Back cancela"
-        },
-        en: {
-            nav_home: "Home", nav_system: "System",
-            nav_control: "Control", nav_store: "Store", nav_settings: "Settings",
-            eyebrow: "MIRAGEM · ROKU CHANNEL",
-            home_title: "Your TV, other possibilities.",
-            home_sub: "Root, diagnostics, remote control and app store in one app.",
-            system_title: "System",
-            system_sub: "TV information, diagnostics and manager logs.",
-            logs_title: "Logs",
-            logs_sub: "Latest lines from logs available on the manager.",
-            control_title: "Control",
-            control_sub: "Send ECP keys and commands through the manager API.",
-            store_title: "Store",
-            store_sub: "Apps from the Miragem Apps repository on GitHub: install or remove through the TV manager.",
-            settings_title: "Settings",
-            settings_sub: "Manager and store addresses, language and default app.",
-            on: "Active", off: "Off", offline: "Offline", online: "Online",
-            loading: "Loading…",
-            tile_root: "ROOT", tile_superroot: "SUPERROOT", tile_shell: "SHELL 2222 · DEV", tile_store: "STORE",
-            refresh: "Refresh", open: "Open", install: "Install", remove: "Remove",
-            view: "View", send: "Send", edit: "Edit", test: "Test", reset: "Reset",
-            retry: "Retry", details: "Details", use: "Use",
-            home_refresh: "Refresh status",
-            home_system: "System & diagnostics",
-            home_control: "Remote control", home_store: "App store",
-            manager_online: "Manager online",
-            manager_offline: "Manager offline",
-            manager_offline_sub: "No response from manager. The GitHub store can still be browsed; installing/removing apps requires the manager.",
-            logging: "Loading…",
-            store_refresh: "Refresh catalog and apps",
-            store_offline: "Store offline or unreachable",
-            store_manager_required: "Manager offline: cannot install or remove apps right now.",
-            store_no_apps: "No apps available in the catalog.",
-            store_installed_tag: "INSTALLED",
-            store_available_tag: "AVAILABLE",
-            store_status_installed: "Installed",
-            store_status_available: "Available",
-            store_warning: "Warning",
-            store_target_hint: "Slot / target",
-            store_label_id: "ID",
-            store_label_version: "Version",
-            store_label_kind: "Kind",
-            store_label_author: "Author",
-            store_label_entry: "Entry",
-            store_label_target: "Target",
-            store_label_package: "Package",
-            store_label_size: "Size",
-            store_label_md5: "MD5",
-            store_label_repo: "Repository",
-            store_label_status: "Status",
-            store_label_requires_root: "Requires root",
-            store_label_slot: "Slot",
-            store_yes: "Yes", store_no: "No",
-            store_detail_hint_install: "OK: pick a slot and install · Back: close",
-            store_detail_hint_remove: "OK: remove app · Back: close",
-            store_fail_title: "Store failure",
-            store_ok_title: "Store",
-            store_feedback_installed: "Installed:",
-            store_feedback_removed: "Removed:",
-            store_feedback_fail: "Failed:",
-            store_already: "already installed",
-            store_pkg_both_failed: "Package: {pkg} · Install: {local}",
-            store_msg_download: "Downloading package for",
-            store_msg_uploading: "Uploading package for",
-            store_msg_installing: "Installing",
-            store_msg_removing: "Removing",
-            store_msg_fallback: "Fallback: installing without re-uploading package:",
-            store_slot_title: "Pick a slot",
-            store_slot_sub: "Automatic (recommended) or a safe hidden slot (theme/screensaver); visible Home apps are not offered; Back cancels.",
-            store_slot_auto: "Automatic (safe hidden slot)",
-            store_slot_auto_desc: "apps.sh picks a safe hidden slot and keeps the original ID so it installs and appears on Home/ECP; remove to restore.",
-            store_slot_empty: "No free safe hidden slot; use Automatic or refresh.",
-            store_slot_note: "Safe hidden slots",
-            store_slot_note_sub: "Install reuses the slot ID (replaces the theme/screensaver while installed); open from Home or the Launch app row; Remove restores the original.",
-            store_launch: "Launch app",
-            store_launch_sub: "ECP /launch/",
-            store_slot_loading: "Loading slots…",
-            store_slot_kind_theme: "theme",
-            store_slot_kind_screensaver: "screensaver",
-            store_slot_kind_app: "app",
-            store_slot_kind_ndk: "ndk",
-            store_slot_kind_other: "slot",
-            store_slot_recommended: "recommended",
-            store_slot_safe: "safe",
-            store_slot_hidden: "hidden",
-            store_slot_protected: "protected",
-            store_slot_used_by: "used by:",
-            sys_refresh: "Refresh system and diagnostics",
-            sys_logs: "Open logs (miragemd · home-lite · dmesg)",
-            sys_summary: "Diagnostics summary",
-            sys_info_sys: "System",
-            sys_info_mem: "Memory and disk",
-            sys_info_root: "Root and Superroot",
-            sys_info_net: "Network and DNS",
-            logs_refresh: "Refresh logs",
-            log_view: "View",
-            ctrl_home: "Home", ctrl_back: "Back", ctrl_up: "Up", ctrl_down: "Down",
-            ctrl_left: "Left", ctrl_right: "Right", ctrl_ok: "OK",
-            ctrl_play: "Play/Pause", ctrl_power: "Power", ctrl_volup: "Volume +",
-            ctrl_voldown: "Volume −", ctrl_mute: "Mute", ctrl_info: "Info",
-            ctrl_replay: "Replay", ctrl_fwd: "Fast Forward", ctrl_rev: "Rewind",
-            ctrl_reload: "Reload Home",
-            ctrl_query: "Query active app (active-app)",
-            ctrl_launch: "Launch app by ID",
-            ctrl_setid: "Set app ID…",
-            set_manager: "Manager (TV)", set_store: "App store (index.json)",
-            set_lang: "Idioma / Language", set_launchid: "App ID to launch",
-            set_test: "Test connections", set_reset: "Restore default addresses",
-            set_info: "Configuration",
-            set_reapply: "Reapply registry apps",
-            set_reapply_do: "Reapply",
-            reapply_running: "Reapplying registry apps…",
-            reapply_fail: "Failed to reapply apps",
-            lang_auto: "Auto",
-            lang_detected: "detected",
-            lang_pt: "Português (PT)",
-            lang_en: "English (EN)",
-            kb_hint: "Type the value and choose OK", kb_ok: "OK", kb_cancel: "Cancel",
-            modal_hint: "OK or Back to close",
-            ctrl_fail: "Remote failed", ctrl_query_title: "Active app",
-            toast_sent: "Command sent", toast_launch: "Launching app ",
-            toast_refresh: "Refreshing…", toast_saved: "Settings saved",
-            toast_offline: "Manager offline", toast_reset: "Default addresses restored",
-            toast_test: "Testing connections…",
-            hint_nav: "↑↓ menu · → or OK enter · Replay refresh · Back back/exit",
-            hint_content: "↑↓ scroll · OK select · ← menu · Back back · Replay refresh",
-            hint_modal: "OK or Back to close",
-            nav_foot: "miragem 1.2.0" + Chr(10) + "SceneGraph · Roku OS" + Chr(10) + "manager:" + Chr(10),
-            no_internet: "no connection",
-            experimental: "EXPERIMENTAL",
-            set_rp: "Persistent root after boot (V2)",
-            rp_refresh: "Refresh persistence diagnostics",
-            rp_state_enabled: "Enabled", rp_state_disabled: "Disabled",
-            rp_state_not_installed: "Not installed", rp_state_partial: "Partial",
-            rp_state_foreign: "Foreign hook",
-            rp_cap_validated: "Mechanism present · validated legacy target (H536X 15.0.4.5537 v1; 15.3.4.2402 v2 experimental)",
-            rp_cap_experimental: "Mechanism present · experimental derived target",
-            rp_cap_needs_port: "Mechanism present · no payload/offsets for this kernel/build",
-            rp_cap_unsupported: "Mechanism absent on this TV/build",
-            rp_btn_enable: "Enable", rp_btn_disable: "Disable",
-            rp_pending: "Diagnostics not loaded",
-            rp_loading: "Checking persistence…",
-            rp_error: "Diagnostics failed",
-            rp_busy: "Operation in progress…",
-            rp_offline: "Manager offline: cannot check/enable persistence right now.",
-            rp_toast_enabled: "Persistent root enabled for next boot (no reboot).",
-            rp_toast_disabled: "Persistent root disabled; hook removed/restored.",
-            rp_fail_title: "Persistent root",
-            rp_confirm_enable_title: "Enable persistent root (V2)?",
-            rp_confirm_enable_body: "Installs a reversible hook at /nvram/SharedObjectNumPages (read at boot by S20nvram_sharedobject or equivalent detected init script). On next boot, root/superroot/manager/SSH 22/2222 start automatically (automatic SSH). Nothing reboots now; Disable removes the hook/restores backup. Requires validated H536X 15.0.4.5537 or experimental derived target with matching target.env.",
-            rp_confirm_experimental_warn: "EXPERIMENTAL WARNING: unvalidated kernel/build. Wrong offsets can freeze/bootloop; persistent 3-attempt limit. Only enable with initial root and accepting the risk.",
-            rp_confirm_disable_title: "Disable persistent root?",
-            rp_confirm_disable_body: "Removes /nvram/SharedObjectNumPages hook (or restores .pre backup) and removes ENABLED. Current root stays until next reboot; no automatic reboot.",
-            rp_unsupported_title: "Persistence unavailable",
-            rp_unsupported_body: "Boot hook is unavailable on this TV/build or there is no coherent payload/offsets for this kernel/build. Derive the port in Studio/autoport (needs_port) or use a compatible build.",
-            rp_foreign_title: "Foreign hook detected",
-            rp_foreign_body: "Hook file content differs from Miragem; it was not changed. Check /nvram/SharedObjectNumPages manually.",
-            rp_attempts_short: "attempts",
-            rp_reboot_note: "No automatic reboot.",
-            set_privacy: "Miragem Privacy (native ELF)",
-            pv_refresh: "Refresh Privacy status",
-            pv_loading: "Checking Privacy…",
-            pv_pending: "Privacy status not loaded",
-            pv_busy: "Privacy operation in progress…",
-            pv_offline: "Manager offline: cannot check/change Privacy right now.",
-            pv_error: "Privacy failed",
-            pv_active: "Active", pv_limited: "limited", pv_disabled: "Off",
-            pv_inactive: "Inactive", pv_partial: "Partial", pv_legacy: "legacy mode",
-            pv_not_configured: "Not enabled at boot",
-            pv_btn_enable: "Enable protection",
-            pv_btn_disable: "Disable and restore",
-            pv_toast_enabled: "Privacy enabled and saved to autostart.conf.",
-            pv_toast_disabled: "Privacy disabled and original state restored.",
-            pv_fail_title: "Miragem Privacy",
-            pv_confirm_enable_title: "Enable Miragem Privacy?",
-            pv_confirm_enable_body: "Writes the allowlist line to /nvram/miragem/autostart.conf and runs the native ELF now. On the next boot Privacy is applied automatically after root+superroot. On Roku OS 15.3.4 the IPv4 firewall runs in sinkhole mode (limited, no IPv6).",
-            pv_confirm_disable_title: "Disable and restore Privacy?",
-            pv_confirm_disable_body: "Removes the line from /nvram/miragem/autostart.conf, runs the ELF restore (removes session firewall/hosts/DNS and restores real+overlay LinkDB from backup) and does not reapply on next boot.",
-            pv_requires_root: "Requires active root+superroot to apply Privacy.",
-            pv_unsupported_title: "Privacy unavailable",
-            pv_unsupported_body: "The miragem-privacy ELF is not installed in /nvram/miragem/bin yet. Re-stage/update root persistence or enter root to stage it, then try again.",
-            pv_hint: "OK confirms · Back cancels"
-        }
-    }
+    ' So o idioma ativo e o PT (fallback) ficam em memoria.
+    if m.str = invalid then m.str = { pt: miragemStrings_pt() }
+    if m.str.DoesExist(m.lang) then return
+    m.str = { pt: m.str.pt }
+    m.str[m.lang] = stringsFor(m.lang)
 end sub
+
+' Idiomas do app. Para adicionar um: criar components/i18n/<id>.brs, incluir o
+' script em MiragemScene.xml, acrescentar aqui e em stringsFor(), e criar a
+' chave lang_<id> em todos os idiomas.
+function appLanguages() as Object
+    return ["pt", "en", "es"]
+end function
+
+function isAppLanguage(id as String) as Boolean
+    for each item in appLanguages()
+        if item = id then return true
+    end for
+    return false
+end function
+
+function stringsFor(id as String) as Object
+    if id = "en" then return miragemStrings_en()
+    if id = "es" then return miragemStrings_es()
+    return miragemStrings_pt()
+end function
 
 function T(k as String) as String
     d = m.str[m.lang]
@@ -658,15 +308,28 @@ function tr(k as String) as String
     return T(k)
 end function
 
+' T() com marcadores: TF("chave", { nome: "valor" }) troca {nome} no texto.
+function TF(k as String, vars as Object) as String
+    r = T(k)
+    for each name in vars
+        r = subst(r, "{" + LCase(name) + "}", vars[name])
+    end for
+    return r
+end function
+
 sub toggleLang()
-    if m.langMode = "auto" then
-        m.langMode = "pt"
-    else if m.langMode = "pt" then
-        m.langMode = "en"
-    else
-        m.langMode = "auto"
-    end if
+    ' auto -> cada idioma de appLanguages() -> auto
+    langs = appLanguages()
+    nextMode = langs[0]
+    for i = 0 to langs.Count() - 1
+        if langs[i] = m.langMode then
+            nextMode = "auto"
+            if i < langs.Count() - 1 then nextMode = langs[i + 1]
+        end if
+    end for
+    m.langMode = nextMode
     resolveLang()
+    setupStrings()
     saveConfig()
     showToast(T("toast_saved"))
 end sub
@@ -983,6 +646,7 @@ sub handleTaskResult()
     if req = invalid then return
     res = m.task.payload
     if res = invalid then return
+    res.error = T(res.error)
     if res.reqId <> req.id then return
     m.reqPending = false
     m.curReq = invalid
@@ -1164,7 +828,7 @@ sub processResponse(req as Object, res as Object)
                 m.diag = j
                 m.diagError = ""
             else
-                m.diagError = "JSON invalido"
+                m.diagError = T("err_json")
             end if
         else
             m.diag = invalid
@@ -1179,7 +843,7 @@ sub processResponse(req as Object, res as Object)
                 m.logs = j
                 m.logsError = ""
             else
-                m.logsError = "JSON invalido"
+                m.logsError = T("err_json")
             end if
         else
             m.logs = invalid
@@ -1218,7 +882,7 @@ sub processResponse(req as Object, res as Object)
                 if primary then
                     m.primaryStoreDone = true
                     m.catalogLoading = false
-                    m.storeError = "JSON invalido"
+                    m.storeError = T("err_json")
                     maybeApplyLocalFallback()
                 end if
             end if
@@ -1291,7 +955,7 @@ sub processResponse(req as Object, res as Object)
                 m.appError = ""
                 print "MIRAGEM: apps installed="; installedCount(); " slots="; m.appSlots.Count(); " helper="; m.appHelper
             else
-                m.appError = "JSON invalido"
+                m.appError = T("err_json")
                 m.appHelper = false
                 print "MIRAGEM: apps JSON invalido"
             end if
@@ -1371,7 +1035,7 @@ sub processResponse(req as Object, res as Object)
                 upErr = firstStr(j, ["msg", "error"])
                 if upErr = "" then upErr = clip(res.body, 300)
             else
-                upErr = "JSON invalido"
+                upErr = T("err_json")
             end if
         else
             upErr = res.error
@@ -1605,7 +1269,7 @@ sub maybeApplyLocalFallback()
     end if
     if m.storeCatalog.Count() = 0 then
         m.storeLoaded = true
-        if m.storeError = "" then m.storeError = "catalogo indisponivel"
+        if m.storeError = "" then m.storeError = T("err_catalog")
     end if
 end sub
 
@@ -1882,11 +1546,11 @@ sub startStoreInstall(app as Object, slot as String)
     if app = invalid then return
     id = getStr(app, "id")
     if not validId(id) then
-        showModal(T("store_fail_title"), "id invalido", T("modal_hint"))
+        showModal(T("store_fail_title"), T("err_id"), T("modal_hint"))
         return
     end if
     if slot <> "" and not validId(slot) then
-        showModal(T("store_fail_title"), "slot invalido", T("modal_hint"))
+        showModal(T("store_fail_title"), T("err_slot"), T("modal_hint"))
         return
     end if
     if not m.statusOnline then
@@ -1931,7 +1595,7 @@ sub startStoreRemove(app as Object)
     if app = invalid then return
     id = getStr(app, "id")
     if not validId(id) then
-        showModal(T("store_fail_title"), "id invalido", T("modal_hint"))
+        showModal(T("store_fail_title"), T("err_id"), T("modal_hint"))
         return
     end if
     if not m.statusOnline then
@@ -1997,7 +1661,7 @@ sub finishStoreAction(op as String, res as Object, ex)
             if ok and getStr(j, "slot") <> "" then slotOut = getStr(j, "slot")
         else
             ok = false
-            msg = "JSON invalido"
+            msg = T("err_json")
             raw = clip(res.body, 1200)
         end if
     else
@@ -2088,7 +1752,7 @@ sub updateHeader()
     else
         p = p + "offline"
     end if
-    p = p + " · loja: "
+    p = p + " · " + T("store_lc") + ": "
     if storeUp then
         p = p + "online"
     else
@@ -2108,7 +1772,7 @@ sub updateHeader()
     clk = pad2(dt.GetDayOfMonth()) + "/" + pad2(dt.GetMonth()) + "/" + Str(dt.GetYear()).Trim() + "  " + pad2(dt.GetHours()) + ":" + pad2(dt.GetMinutes())
     m.top.findNode("clock").text = clk
 
-    nf = T("nav_foot") + hostOf(m.manager) + Chr(10) + "loja:" + Chr(10) + hostOf(m.storeUrl) + Chr(10) + Chr(10) + "TV IP: " + m.tvIp
+    nf = T("nav_foot") + hostOf(m.manager) + Chr(10) + T("store_lc") + ":" + Chr(10) + hostOf(m.storeUrl) + Chr(10) + Chr(10) + "TV IP: " + m.tvIp
     m.top.findNode("navFoot").text = nf
     updateHints()
 end sub
@@ -2117,9 +1781,9 @@ sub updateHints()
     h = m.top.findNode("hints")
     if m.view = "installer" then
         if m.installer.stage = "running" then
-            h.text = "Instalando... nao saia do app · aguarde o manager abrir"
+            h.text = T("hint_inst_running")
         else
-            h.text = "↑↓ escolher · OK acionar · Back voltar/sair"
+            h.text = T("hint_inst")
         end if
         return
     end if
@@ -2372,7 +2036,7 @@ sub renderHome()
 
     renderHomeTiles()
     renderRows(m.maxRowsHome)
-    m.top.findNode("footer").text = "Miragem " + m.appVersion + " · manager " + hostOf(m.manager) + " · loja " + hostOf(m.storeUrl) + " · TV IP " + m.tvIp
+    m.top.findNode("footer").text = "Miragem " + m.appVersion + " · manager " + hostOf(m.manager) + " · " + T("store_lc") + " " + hostOf(m.storeUrl) + " · TV IP " + m.tvIp
 end sub
 
 function appendBit(cur as String, bit as String) as String
@@ -2569,9 +2233,9 @@ sub renderStore()
             metaDesc = getStr(m.storeMeta, "description")
             metaUpd = getStr(m.storeMeta, "updated")
         end if
-        subText = hostOf(m.storeUrl) + " · " + Str(storeAppCount()).Trim() + " apps · " + Str(installedCount()).Trim() + " instalados"
+        subText = hostOf(m.storeUrl) + " · " + Str(storeAppCount()).Trim() + " apps · " + TF("apps_installed", { n: Str(installedCount()).Trim() })
         if metaUpd <> "" then subText = subText + " · " + metaUpd
-        if m.storeFallback then subText = subText + " · fallback local"
+        if m.storeFallback then subText = subText + " · " + T("store_fallback_local")
         m.rows.Push(mkRow(metaName, clip(subText, 150), "", "", invalid, "0x2F7D5BFF"))
         for each app in m.storeCatalog
             addStoreAppRow(app)
@@ -2587,7 +2251,7 @@ sub renderStore()
         m.rows.Push(mkRow(T("store_fail_title"), clip(m.appError, 140), T("retry"), "store_refresh", invalid, "0xA3505FFF"))
     end if
     renderRows(m.maxRows)
-    m.top.findNode("footer").text = "Loja: " + hostOf(m.storeUrl) + " · " + Str(storeAppCount()).Trim() + " apps · " + Str(installedCount()).Trim() + " instalados"
+    m.top.findNode("footer").text = T("store_title") + ": " + hostOf(m.storeUrl) + " · " + Str(storeAppCount()).Trim() + " apps · " + TF("apps_installed", { n: Str(installedCount()).Trim() })
 end sub
 
 sub renderStoreSlots()
@@ -2636,7 +2300,7 @@ sub renderStoreSlots()
         end if
     end if
     renderRows(m.maxRows)
-    m.top.findNode("footer").text = "Slot · POST /api/apps/install/" + getStr(app, "id") + "?slot=... · Back cancela"
+    m.top.findNode("footer").text = "Slot · POST /api/apps/install/" + getStr(app, "id") + "?slot=... · " + T("foot_slots")
 end sub
 
 sub renderSystem()
@@ -2654,18 +2318,18 @@ sub renderSystem()
         fw = getStr(si, "firmware")
         model = getStr(si, "model")
         up = getInt(si, "uptime")
-        m.rows.Push(mkRow(T("sys_info_sys"), "firmware " + fw + " · modelo " + model + " · uptime " + fmtUptime(up) + " · IP " + m.tvIp, "", "", invalid, "0x2F7D5BFF"))
+        m.rows.Push(mkRow(T("sys_info_sys"), TF("sys_info_sys_sub", { fw: fw, model: model, up: fmtUptime(up), ip: m.tvIp }), "", "", invalid, "0x2F7D5BFF"))
         mt = getInt(si, "mem_total_kb")
         mf = getInt(si, "mem_free_kb")
         tt = getInt(si, "tmp_total_kb")
-        tf = getInt(si, "tmp_free_kb")
+        tmpFree = getInt(si, "tmp_free_kb")
         nt = getInt(si, "nvram_total_kb")
         nf = getInt(si, "nvram_free_kb")
-        m.rows.Push(mkRow(T("sys_info_mem"), "RAM " + fmtMB(mf) + " livres de " + fmtMB(mt) + " · /tmp " + fmtMB(tf) + " de " + fmtMB(tt) + " · NVRAM " + fmtMB(nf) + " de " + fmtMB(nt), "", "", invalid, "0x4B3A55FF"))
-        rtxt = "root sim"
-        if not jsonFlag(si, "root") then rtxt = "root nao"
-        stxt = "superroot nao"
-        if jsonFlag(si, "superroot") then stxt = "superroot sim"
+        m.rows.Push(mkRow(T("sys_info_mem"), TF("sys_info_mem_sub", { mf: fmtMB(mf), mt: fmtMB(mt), tf: fmtMB(tmpFree), tt: fmtMB(tt), nf: fmtMB(nf), nt: fmtMB(nt) }), "", "", invalid, "0x4B3A55FF"))
+        rtxt = "root " + T("yes_lc")
+        if not jsonFlag(si, "root") then rtxt = "root " + T("no_lc")
+        stxt = "superroot " + T("no_lc")
+        if jsonFlag(si, "superroot") then stxt = "superroot " + T("yes_lc")
         m.rows.Push(mkRow(T("sys_info_root"), rtxt + " · " + stxt + " · findtask=" + Str(getInt(si, "findtask")).Trim() + " · lock=" + Str(getInt(si, "lock")).Trim(), "", "", invalid, "0x2F7D5BFF"))
         dnsTxt = ""
         if si.dns <> invalid then
@@ -2674,21 +2338,21 @@ sub renderSystem()
                 dnsTxt = dnsTxt + d
             end for
         end if
-        ub = "nao"
-        if jsonFlag(si, "update_blocked") then ub = "sim"
-        m.rows.Push(mkRow(T("sys_info_net"), "DNS " + dnsTxt + " · update bloqueado: " + ub, "", "", invalid, "0x4B3A55FF"))
+        ub = T("no_lc")
+        if jsonFlag(si, "update_blocked") then ub = T("yes_lc")
+        m.rows.Push(mkRow(T("sys_info_net"), TF("sys_info_net_sub", { dns: dnsTxt, ub: ub }), "", "", invalid, "0x4B3A55FF"))
     end if
 
     m.rows.Push(mkRow(T("sys_logs"), "/api/logs · miragemd · home-lite · dmesg", T("open"), "goto_logs", invalid, "0x4B3A55FF"))
 
     if m.diag = invalid then
         if m.diagError <> "" then
-            m.rows.Push(mkRow("Diagnóstico indisponível", m.diagError, T("retry"), "sys_refresh", invalid, "0xA3505FFF"))
+            m.rows.Push(mkRow(T("sys_diag_unavailable"), m.diagError, T("retry"), "sys_refresh", invalid, "0xA3505FFF"))
         end if
     else
         sm = m.diag.summary
         if sm <> invalid then
-            st = T("sys_summary") + ": " + Str(getInt(sm, "ok")).Trim() + " ok · " + Str(getInt(sm, "warn")).Trim() + " avisos · " + Str(getInt(sm, "fail")).Trim() + " falhas"
+            st = T("sys_summary") + ": " + TF("sys_diag_counts", { ok: Str(getInt(sm, "ok")).Trim(), warn: Str(getInt(sm, "warn")).Trim(), fail: Str(getInt(sm, "fail")).Trim() })
             m.rows.Push(mkRow(st, "GET /api/diag", "", "", invalid, "0x4B3A55FF"))
         end if
         checks = m.diag.checks
@@ -2704,7 +2368,7 @@ sub renderSystem()
         end if
     end if
     renderRows(m.maxRows)
-    m.top.findNode("footer").text = "Sistema · /api/sysinfo · /api/diag · manager " + hostOf(m.manager)
+    m.top.findNode("footer").text = T("system_title") + " · /api/sysinfo · /api/diag · manager " + hostOf(m.manager)
 end sub
 
 sub renderLogs()
@@ -2718,7 +2382,7 @@ sub renderLogs()
     end if
     if m.logs = invalid then
         if m.logsError <> "" then
-            m.rows.Push(mkRow("Logs indisponíveis", m.logsError, T("retry"), "logs_refresh", invalid, "0xA3505FFF"))
+            m.rows.Push(mkRow(T("logs_unavailable"), m.logsError, T("retry"), "logs_refresh", invalid, "0xA3505FFF"))
         end if
     else
         lgs = m.logs.logs
@@ -2757,9 +2421,9 @@ sub renderControl()
     m.rows.Push(mkRow(T("ctrl_reload"), "POST /api/remote · action=reload", T("send"), "remote_reload", invalid, "0x4B3A55FF"))
     m.rows.Push(mkRow(T("ctrl_query"), "action=query · path=active-app", T("send"), "remote_query", invalid, "0x4B3A55FF"))
     m.rows.Push(mkRow(T("ctrl_launch") + ": " + m.launchId, "action=launch · id=" + m.launchId, T("send"), "remote_launch", invalid, "0x2F7D5BFF"))
-    m.rows.Push(mkRow(T("ctrl_setid"), "abre o teclado para digitar o ID", T("edit"), "remote_setid", invalid, "0x4B3A55FF"))
+    m.rows.Push(mkRow(T("ctrl_setid"), T("ctrl_setid_sub"), T("edit"), "remote_setid", invalid, "0x4B3A55FF"))
     renderRows(m.maxRows)
-    m.top.findNode("footer").text = "Controle ECP via manager " + hostOf(m.manager) + " · app padrão: " + m.launchId
+    m.top.findNode("footer").text = TF("foot_control", { mgr: hostOf(m.manager), id: m.launchId })
 end sub
 
 function rpWrapperB64(action as String, allowExp as Boolean) as String
@@ -2834,6 +2498,7 @@ sub onRpTaskPayload()
     if not m.rpTaskBusy then return
     res = m.rpTask.payload
     if res = invalid then return
+    res.error = T(res.error)
     if res.reqId <> m.rpTaskReqId then return
     m.rpTaskBusy = false
     handleRpDispatch(m.rpTaskTag, m.rpTaskAction, res)
@@ -3168,10 +2833,8 @@ sub renderSettings()
     m.rows.Push(mkRow(T("set_manager"), m.manager, T("edit"), "settings_edit_manager", invalid, "0x4B3A55FF"))
     m.rows.Push(mkRow(T("set_store"), m.storeUrl, T("edit"), "settings_edit_store", invalid, "0x4B3A55FF"))
     langSub = ""
-    if m.langMode = "pt" then
-        langSub = T("lang_pt") + " · override manual (PT)"
-    else if m.langMode = "en" then
-        langSub = T("lang_en") + " · override manual (EN)"
+    if m.langMode <> "auto" then
+        langSub = T("lang_" + m.langMode) + " · " + T("lang_manual") + " (" + UCase(m.langMode) + ")"
     else
         loc = m.locale
         if loc = "" then loc = detectLocale()
@@ -3183,7 +2846,7 @@ sub renderSettings()
     m.rows.Push(mkRow(T("set_reset"), m.defaultManager + " · " + m.defaultStore, T("reset"), "settings_reset", invalid, "0xA3505FFF"))
     m.rows.Push(mkRow(T("set_info"), "Miragem " + m.appVersion + " · SceneGraph · roRegistrySection(Miragem) + pkg:/config.json · store " + hostOf(m.storeUrl), "", "", invalid, "0x4B3A55FF"))
     renderRows(m.maxRows)
-    m.top.findNode("footer").text = "Ajustes salvos em roRegistrySection(Miragem) · manager " + m.manager + " · loja " + m.storeUrl
+    m.top.findNode("footer").text = TF("foot_settings", { mgr: m.manager, store: m.storeUrl })
 end sub
 
 ' ---------------------------------------------------------------- actions
@@ -3194,6 +2857,7 @@ sub resetDefaults()
     m.launchId = m.defaultLaunchId
     m.langMode = m.defaultLang
     resolveLang()
+    setupStrings()
     resetCatalogState()
     m.statusData = invalid
     m.statusOnline = false
@@ -3404,7 +3068,7 @@ sub openKeyboard(title as String, current as String, target as String)
     if m.kbDialog <> invalid then return
     dlg = CreateObject("roSGNode", "KeyboardDialog")
     if dlg = invalid then
-        showToast("Teclado indisponível")
+        showToast(T("kb_unavailable"))
         return
     end if
     dlg.title = title
@@ -5397,7 +5061,7 @@ function prepareParseJsonExploit(tgt as Object) as Boolean
     print "MIRAGEM: pj read hex"
     hex = ReadAsciiFile("pkg:/parsejson_payload.hex")
     if hex = invalid or hex = "" then
-        instLogLine("payload pkg:/parsejson_payload.hex ausente")
+        instLogLine(T("log_pj_nohex"))
         return false
     end if
     print "MIRAGEM: pj hex len="; Len(hex)
@@ -5420,13 +5084,13 @@ function prepareParseJsonExploit(tgt as Object) as Boolean
     j = ParseJSON(src)
     print "MIRAGEM: pj parsed j="; type(j)
     if j = invalid then
-        instLogLine("ParseJSON retornou invalid")
+        instLogLine(T("log_pj_invalid"))
         return false
     end if
     v = j["a"]
     print "MIRAGEM: pj v type="; type(v)
     if v = invalid then
-        instLogLine("objeto fake invalido")
+        instLogLine(T("log_pj_fake"))
         return false
     end if
     m.installer.fakeJ = j
@@ -5442,14 +5106,14 @@ function prepareParseJsonExploit(tgt as Object) as Boolean
     strtod = v.GetSignedLong(idx)
     print "MIRAGEM: strtod GOT="; strtod; " idx="; idx; " delta="; delta
     if strtod < &h10000000 or (strtod and &hfff) <> &he1d then
-        instLogLine("GOT strtod inesperada: " + Str(strtod).Trim() + " (build/libc nao confere); abortando sem escrever GOT")
+        instLogLine(TF("log_pj_got", { v: Str(strtod).Trim() }))
         m.installer.fakeJ = invalid
         m.installer.fakeV = invalid
         return false
     end if
     sysaddr = strtod + delta
     if sysaddr <= strtod then
-        instLogLine("endereco system invalido; abortando")
+        instLogLine(T("log_pj_system"))
         m.installer.fakeJ = invalid
         m.installer.fakeV = invalid
         return false
@@ -5499,11 +5163,11 @@ sub startFallback(reason as String)
     print "MIRAGEM: fallback uid501: "; reason
     instLogLine("")
     instLogLine("FALLBACK: " + reason)
-    instLogLine("GhostLock NAO foi executado. Shell uid501 na porta 2223 (u501sh).")
+    instLogLine(T("log_fb1"))
     instLogLine("PC: python3 tools/fallback_kernel.py --host " + m.tvIp + " --port 2223")
-    instLogLine("Coleta uname, /proc/version, /etc/BUILD_PLID, /etc/build-info, maps, libs legiveis;")
-    instLogLine("testa /proc/kcore, /dev/mtd*, /boot e gera rascunho de alvo. Para o kernel, prefira o update.roku da propria TV (docs/PORTING.md/KERNELS.md).")
-    instLogLine("O shell uid501 fica ativo enquanto este app estiver aberto.")
+    instLogLine(T("log_fb2"))
+    instLogLine(T("log_fb3"))
+    instLogLine(T("log_fb4"))
     renderInstallerView()
     updateFocusVisual()
 end sub
@@ -5514,11 +5178,7 @@ sub startParseJsonInstall()
     tgt = findParseJsonTarget(info)
     modelKnown = deviceModelMatchesAny(info, m.kernelTargets)
     if not modelKnown then modelKnown = deviceModelMatchesAny(info, m.bsTargets)
-    modelWarn = ""
-    if not modelKnown then
-        modelWarn = "Modelo especifico nao validado/ambiguo (" + deviceModelText(info) + "): talvez compativel; seguindo por descoberta dinamica ParseJSON + coleta uid501, sem GhostLock/offsets estaticos ate modelNumber+modelName+kernel+build casarem com alvo validado."
-        print "MIRAGEM: "; modelWarn
-    end if
+    if not modelKnown then print "MIRAGEM: modelo especifico nao validado/ambiguo ("; deviceModelText(info); "); seguindo por descoberta dinamica, sem GhostLock/offsets estaticos"
     m.installer.discOk = false
     m.installer.discSummary = ""
     dynOk = dynPrepareParseJson()
@@ -5528,14 +5188,17 @@ sub startParseJsonInstall()
         m.installer.fakeJ = invalid
         if prepareParseJsonExploit(tgt) then
             dynOk = true
-            m.installer.discSummary = "Fallback tabela brightscript_targets.json: " + getStr(tgt, "id")
+            m.installer.discSummary = TF("log_table_fallback", { id: getStr(tgt, "id") })
             print "MIRAGEM: usando fallback de tabela target="; getStr(tgt, "id")
         end if
     end if
+    ' Texto montado so depois da descoberta para nao mexer no heap antes do groom.
+    modelWarn = ""
+    if not modelKnown then modelWarn = TF("log_model_warn", { model: deviceModelText(info) })
     if not dynOk then
         m.installer.stage = "unsupported"
         resetInstallerLog()
-        instLogLine("Descoberta dinamica falhou / alvo nao suportado: " + m.installer.deviceInfo)
+        instLogLine(TF("log_un1", { dev: m.installer.deviceInfo }))
         if modelWarn <> "" then instLogLine(modelWarn)
         if m.installer.discSummary <> "" then instLogLine(m.installer.discSummary)
         stD = m.installer.disc
@@ -5547,8 +5210,8 @@ sub startParseJsonInstall()
                 end for
             end if
         end if
-        instLogLine("Nada foi escrito na GOT/kernel; ParseJSON UAF bloqueado por seguranca.")
-        instLogLine("Use o metodo Ginga ou verifique os logs MIRAGEM: dyn ... (estruturas/classes/ELF nao reconhecidas).")
+        instLogLine(T("log_un2"))
+        instLogLine(T("log_un3"))
         renderInstallerView()
         updateFocusVisual()
         return
@@ -5558,8 +5221,8 @@ sub startParseJsonInstall()
     m.installer.stage = "running"
     m.installer.phase = "prepare"
     resetInstallerLog()
-    instLogLine("Iniciando metodo ParseJSON UAF (descoberta dinamica em runtime)...")
-    instLogLine("Alvo: " + getStr(tgt, "id") + " (" + m.installer.deviceInfo + ")")
+    instLogLine(T("log_start"))
+    instLogLine(TF("log_target", { id: getStr(tgt, "id"), dev: m.installer.deviceInfo }))
     if modelWarn <> "" then instLogLine(modelWarn)
     if m.installer.discSummary <> "" then instLogLine("Discovery: " + m.installer.discSummary)
     renderInstallerView()
@@ -5573,8 +5236,8 @@ sub startParseJsonInstall()
     runValCmd(ccmd)
     restoreGot(true)
     cl = ReadAsciiFile("tmp:/copy.log")
-    if cl = invalid then cl = "(sem copy.log)"
-    instLogLine("Payloads em /tmp/appx: " + clip(cl, 120))
+    if cl = invalid then cl = T("log_no_copylog")
+    instLogLine(T("log_payloads") + clip(cl, 120))
     vcmd = verifyKernelCmd()
     applySysGot()
     runValCmd(vcmd)
@@ -5583,9 +5246,9 @@ sub startParseJsonInstall()
     if ktxt = invalid then ktxt = ""
     m.installer.kernelText = ktxt
     info2 = getDeviceInfo()
-    instLogLine("Info coletada via uid501:")
+    instLogLine(T("log_info"))
     instLogLine(clip(ktxt, 480))
-    instLogLine("Kernel/modelo coletado: modelo=" + info2.model + " hw=" + info2.hw + " modelNumber=" + info2.modelNumber + " modelName=" + info2.modelName + " VERSION=" + kvLine(ktxt, "VERSION") + " UNAME=" + kvLine(ktxt, "UNAME") + " BUILD=" + kvLine(ktxt, "BUILD"))
+    instLogLine(T("log_kernel") + info2.model + " hw=" + info2.hw + " modelNumber=" + info2.modelNumber + " modelName=" + info2.modelName + " VERSION=" + kvLine(ktxt, "VERSION") + " UNAME=" + kvLine(ktxt, "UNAME") + " BUILD=" + kvLine(ktxt, "BUILD"))
     kt = findKernelTarget(ktxt, info2)
     if m.debugForceKernelUnsupported then kt = invalid
     if kt = invalid then
@@ -5595,9 +5258,9 @@ sub startParseJsonInstall()
         restoreGot(false)
         modelCompatAny = deviceModelMatchesAny(info2, m.kernelTargets)
         if not modelCompatAny then
-            startFallback("modelo especifico nao validado/ambiguo (" + deviceModelText(info2) + "); talvez compativel, mas alvo H536X/offsets estaticos bloqueados (H000X sozinho nao valida); coleta segura uid501 (uname/kernel/build) e GhostLock NAO executado.")
+            startFallback(TF("fb_model", { model: deviceModelText(info2) }))
         else
-            startFallback("kernel/build desconhecido em kernels.json; GhostLock NAO executado.")
+            startFallback(T("fb_kernel"))
         end if
         return
     end if
@@ -5607,13 +5270,13 @@ sub startParseJsonInstall()
         applySysGot()
         runValCmd(ucmd)
         restoreGot(false)
-        startFallback("modelo/hardware nao validado (" + deviceModelText(info2) + ") para alvo " + getStr(kt, "id") + "; coleta segura uid501; GhostLock bloqueado.")
+        startFallback(TF("fb_hw", { model: deviceModelText(info2), id: getStr(kt, "id") }))
         return
     end if
     m.installer.kernelTarget = kt
     if not targetGhostlockOk(kt) then
-        instLogLine("Alvo com metadados GhostLock invalidos: " + getStr(kt, "id"))
-        startFallback("metadados GhostLock invalidos/ausentes; GhostLock NAO executado.")
+        instLogLine(TF("log_meta_bad", { id: getStr(kt, "id") }))
+        startFallback(T("fb_meta"))
         return
     end if
     ' Sempre grava/instala o target.env do alvo selecionado (15.0.4 v1 legacy ou 15.3.4 v2);
@@ -5625,14 +5288,14 @@ sub startParseJsonInstall()
         restoreGot(true)
         tlog = ReadAsciiFile("tmp:/targetenv.log")
         if tlog = invalid or Instr(1, tlog, "TARGET_ENV_OK") = 0 then
-            instLogLine("Falha ao instalar target.env do alvo " + getStr(kt, "id"))
-            startFallback("target.env nao instalado em /tmp/appx; GhostLock NAO executado.")
+            instLogLine(TF("log_env_inst", { id: getStr(kt, "id") }))
+            startFallback(T("fb_env_inst"))
             return
         end if
         print "MIRAGEM: target.env selecionado para "; getStr(kt, "id"); " glv="; getInt(kt, "ghostlock_version")
     else
-        instLogLine("Falha ao gerar target.env do alvo " + getStr(kt, "id"))
-        startFallback("target.env nao gerado; GhostLock NAO executado.")
+        instLogLine(TF("log_env_gen", { id: getStr(kt, "id") }))
+        startFallback(T("fb_env_gen"))
         return
     end if
     if m.debugSkipGhostlock then
@@ -5640,7 +5303,7 @@ sub startParseJsonInstall()
         applySysGot()
         runValCmd(ucmd)
         restoreGot(false)
-        startFallback("debugSkipGhostlock ativo: GhostLock NAO executado (teste uid501).")
+        startFallback(T("fb_debug"))
         return
     end if
     if isLegacyH536xTarget(kt) then
@@ -5652,14 +5315,14 @@ sub startParseJsonInstall()
         if ltmp = invalid then ltmp = ""
         print "MIRAGEM: H536X legacy 1.2.0 payload ativo: "; ltmp
         if Instr(1, ltmp, "LEGACY_OK") = 0 then
-            instLogLine("Falha ao aplicar binarios legacy H536X: " + clip(ltmp, 80))
-            startFallback("payload legacy H536X nao aplicado; GhostLock NAO executado.")
+            instLogLine(T("log_legacy_bad") + clip(ltmp, 80))
+            startFallback(T("fb_legacy"))
             return
         end if
-        instLogLine("H536X 15.0.4.5537 validado: usando binarios/after_root legacy 1.2.0 (" + clip(ltmp, 60) + ")")
+        instLogLine(TF("log_legacy_ok", { out: clip(ltmp, 60) }))
     end if
-    instLogLine("GhostLock v" + Str(getInt(kt, "ghostlock_version")).Trim() + " selecionado para " + getStr(kt, "id"))
-    instLogLine("Kernel suportado: " + getStr(kt, "id") + " -> GhostLock (gx_bind_soft esc)")
+    instLogLine(TF("log_gl_selected", { v: Str(getInt(kt, "ghostlock_version")).Trim(), id: getStr(kt, "id") }))
+    instLogLine(TF("log_gl_kernel", { id: getStr(kt, "id") }))
     gcmd = ghostLaunchCmd()
     applySysGot()
     runValCmd(gcmd)
@@ -5671,7 +5334,7 @@ sub startParseJsonInstall()
     if kt <> invalid and kt.DoesExist("stamp_shift") and getInt(kt, "stamp_shift") = 0 then
         m.installer.quietTicks = 100
     end if
-    instLogLine("GhostLock lancado; aguardando rootagent + after_root.sh...")
+    instLogLine(T("log_gl_launched"))
     m.installer.phase = "wait_root"
     m.installer.waitTicks = 0
     m.installer.timeoutTicks = 0
@@ -5721,7 +5384,7 @@ sub installerWaitTick()
     if m.installer.timeoutTicks > 75 then
         restoreGot(false)
         m.installer.stage = "error"
-        m.installer.logText = tailText(txt + Chr(10) + "Timeout aguardando rootagent/after_root.sh (60s).", 2500)
+        m.installer.logText = tailText(txt + Chr(10) + T("log_timeout"), 2500)
         lb = m.top.findNode("instLog")
         if lb <> invalid then lb.text = m.installer.logText
         renderInstallerView()
@@ -5739,75 +5402,75 @@ sub renderInstallerView()
     info = getDeviceInfo()
     tgt = findParseJsonTarget(info)
     if st = "checking" then
-        setViewHeader("MIRAGEM", "Verificando root...", "Consultando o gerenciador local (8090)")
-        m.rows.Push(mkRow("Verificando se a TV ja tem root", "GET http://127.0.0.1:8090/api/status", "", "", invalid, "0x4B3A55FF"))
+        setViewHeader("MIRAGEM", T("inst_chk_title"), T("inst_chk_sub"))
+        m.rows.Push(mkRow(T("inst_chk_row"), "GET http://127.0.0.1:8090/api/status", "", "", invalid, "0x4B3A55FF"))
         resetInstallerLog()
-        instLogLine("Verificando root/manager em 127.0.0.1:8090...")
-        m.top.findNode("footer").text = "Miragem " + m.appVersion + " · verificando estado de root"
+        instLogLine(T("inst_chk_log"))
+        m.top.findNode("footer").text = "Miragem " + m.appVersion + " · " + T("inst_chk_foot")
     else if st = "menu" then
-        setViewHeader("MIRAGEM · INSTALADOR", "Instalar root nesta TV", "TV sem root: escolha o metodo de instalacao")
+        setViewHeader(T("inst_eyebrow"), T("inst_menu_title"), T("inst_menu_sub"))
         if tgt <> invalid then
-            pjAct = "Iniciar"
-            pjSub = "descoberta dinamica em runtime -> RCE uid501 -> GhostLock -> superroot -> manager/SSH · tabela opcional " + getStr(tgt, "id")
-            m.rows.Push(mkRow("ParseJSON UAF (app dev, sem Ginga)", pjSub, pjAct, "inst_start_pj", invalid, "0x2F7D5BFF"))
+            pjAct = T("inst_start")
+            pjSub = TF("inst_pj_sub_table", { id: getStr(tgt, "id") })
+            m.rows.Push(mkRow(T("inst_pj_row"), pjSub, pjAct, "inst_start_pj", invalid, "0x2F7D5BFF"))
         else
-            pjSub = "sem tabela para " + info.os + " build " + info.build + " · descoberta dinamica de classe/ELF/GOT/libc em runtime"
-            m.rows.Push(mkRow("ParseJSON UAF (app dev, sem Ginga)", pjSub, "Iniciar", "inst_start_pj", invalid, "0xB8860BFF"))
+            pjSub = TF("inst_pj_sub_notable", { os: info.os, build: info.build })
+            m.rows.Push(mkRow(T("inst_pj_row"), pjSub, T("inst_start"), "inst_start_pj", invalid, "0xB8860BFF"))
         end if
-        m.rows.Push(mkRow("Metodo Ginga (instalador existente)", "Ginga/DTV Play + Chromium/CVE + PC (start_servers/auto_root); sem dev mode", "Ver guia", "inst_show_ginga", invalid, "0x4B3A55FF"))
-        m.rows.Push(mkRow("TV / compatibilidade", "modelo " + info.model + " hw " + info.hw + " · OS " + info.os + " build " + info.build + " · modelo+kernel conferidos via shell uid501", "", "", invalid, "0x4B3A55FF"))
+        m.rows.Push(mkRow(T("inst_ginga_row"), T("inst_ginga_row_sub"), T("inst_guide"), "inst_show_ginga", invalid, "0x4B3A55FF"))
+        m.rows.Push(mkRow(T("inst_compat_row"), TF("inst_compat_sub", { model: info.model, hw: info.hw, os: info.os, build: info.build }), "", "", invalid, "0x4B3A55FF"))
         resetInstallerLog()
-        instLogLine("Escolha o metodo. Ambos convergem para root+superroot+manager (8090)/SSH(22)/shell 2222.")
-        instLogLine("ParseJSON UAF: sem Ginga; precisa de dev mode/sideload neste app; descobre classe/ELF/GOT/libc em runtime (tabela opcional).")
-        ecpTxt = "nao"
-        if info.ecp then ecpTxt = "sim"
-        instLogLine("TV: modelo=" + info.model + " hw=" + info.hw + " modelNumber=" + info.modelNumber + " modelName=" + info.modelName + " modelDisplay=" + info.modelDisplay + " OS=" + info.os + " build=" + info.build + " buildNumber=" + info.buildNumber + " ecp=" + ecpTxt)
+        instLogLine(T("inst_menu_log1"))
+        instLogLine(T("inst_menu_log2"))
+        ecpTxt = T("no_lc")
+        if info.ecp then ecpTxt = T("yes_lc")
+        instLogLine(TF("inst_menu_tv", { model: info.model, hw: info.hw }) + " modelNumber=" + info.modelNumber + " modelName=" + info.modelName + " modelDisplay=" + info.modelDisplay + " OS=" + info.os + " build=" + info.build + " buildNumber=" + info.buildNumber + " ecp=" + ecpTxt)
         modelKnownMenu = deviceModelMatchesAny(info, m.kernelTargets)
         if not modelKnownMenu then modelKnownMenu = deviceModelMatchesAny(info, m.bsTargets)
-        if not modelKnownMenu then instLogLine("AVISO: modelo especifico nao validado/ambiguo (" + deviceModelText(info) + "): talvez compativel; alvo estatico H536X bloqueado (H000X sozinho nao valida; exige model-number H536X + model-name PTV24G5YR2CP); descoberta dinamica ParseJSON + coleta uid501 segura (GhostLock bloqueado ate modelo+kernel+build casarem).")
+        if not modelKnownMenu then instLogLine(TF("inst_menu_warn", { model: deviceModelText(info) }))
         if tgt <> invalid then
-            instLogLine("Tabela opcional com alvo conhecido: " + getStr(tgt, "id") + " (" + info.os + " build " + info.build + "); discovery dinamica sera usada primeiro.")
+            instLogLine(TF("inst_menu_target", { id: getStr(tgt, "id"), os: info.os, build: info.build }))
         else
-            instLogLine("Sem alvo em brightscript_targets.json para " + info.os + " build " + info.build + "; ParseJSON UAF usara descoberta dinamica em runtime.")
+            instLogLine(TF("inst_menu_notarget", { os: info.os, build: info.build }))
         end if
-        instLogLine("Ginga: requer Ginga/DTV Play (ISDB-Tb) + PC com servidores; nao precisa de dev mode.")
-        m.top.findNode("footer").text = "Instalador · ParseJSON UAF (app dev) ou Ginga (fluxo existente) · root/superroot por sessao"
+        instLogLine(T("inst_menu_log3"))
+        m.top.findNode("footer").text = T("inst_menu_foot")
     else if st = "ginga" then
-        setViewHeader("MIRAGEM · INSTALADOR · GINGA", "Metodo Ginga (fluxo existente)", "Instalador Ginga/DTV Play + PC; este app detecta o root e abre o manager")
-        m.rows.Push(mkRow("Ja iniciei o instalador Ginga — verificar root", "checa 8090/root agora e a cada ~2s", "Verificar", "inst_check_root", invalid, "0x2F7D5BFF"))
-        m.rows.Push(mkRow("Voltar aos metodos", "ParseJSON UAF ou Ginga", "Voltar", "inst_menu", invalid, "0x4B3A55FF"))
+        setViewHeader(T("inst_eyebrow") + " · GINGA", T("inst_gg_title"), T("inst_gg_sub"))
+        m.rows.Push(mkRow(T("inst_gg_check"), T("inst_gg_check_sub"), T("inst_check"), "inst_check_root", invalid, "0x2F7D5BFF"))
+        m.rows.Push(mkRow(T("inst_back_row"), T("inst_back_or"), T("inst_back"), "inst_menu", invalid, "0x4B3A55FF"))
         resetInstallerLog()
-        instLogLine("Metodo Ginga (100% preservado no repo; sem mudancas no fluxo existente):")
-        instLogLine("1) PC: ROKU_TARGET=h536x-15.0.4.5537 ROKU_PC_IP=<ip-do-pc> ROKU_HOST=" + m.tvIp + " bash tools/start_servers.sh")
-        instLogLine("2) TV: use o app Ginga/DTV Play (Antena TV -> Carregamento rapido, pacote USB do site) ou abra /installer no navegador.")
-        instLogLine("3) O instalador Ginga roda Chromium 104 + CVE-2023-3079 -> agente uid500 -> gx_bind.rld esc -> shell root 2222.")
-        instLogLine("4) auto_root.py/install_manager.sh sobem manager 8090, superroot e SSH 22 (ou use --bootstrap).")
-        instLogLine("5) Quando GET 8090/api/status responder root:true, este app entra no manager automaticamente.")
-        instLogLine("Obs.: nao requer dev mode; requer Ginga/ISDB-Tb e PC na mesma rede (47127/47140/47190/47192/47193).")
-        m.top.findNode("footer").text = "Ginga: guide + polling de root · manager 8090"
+        instLogLine(T("inst_gg_log0"))
+        instLogLine(TF("inst_gg_log1", { ip: m.tvIp }))
+        instLogLine(T("inst_gg_log2"))
+        instLogLine(T("inst_gg_log3"))
+        instLogLine(T("inst_gg_log4"))
+        instLogLine(T("inst_gg_log5"))
+        instLogLine(T("inst_gg_log6"))
+        m.top.findNode("footer").text = T("inst_gg_foot")
     else if st = "running" then
-        setViewHeader("MIRAGEM · INSTALADOR", "Instalando (ParseJSON UAF)", "Nao saia do app durante a instalacao")
+        setViewHeader(T("inst_eyebrow"), T("inst_run_title"), T("inst_run_sub"))
         if m.installer.phase = "wait_root" then
-            m.rows.Push(mkRow("Aguardando rootagent / superroot / manager", "log em tempo real de /tmp/appx/after.log", "", "", invalid, "0xB8860BFF"))
+            m.rows.Push(mkRow(T("inst_run_wait"), T("inst_run_wait_sub"), "", "", invalid, "0xB8860BFF"))
         else
-            m.rows.Push(mkRow("Preparando ParseJSON UAF / shell uid501", "payloads -> /tmp/appx -> verificacao do alvo", "", "", invalid, "0xB8860BFF"))
+            m.rows.Push(mkRow(T("inst_run_prep"), T("inst_run_prep_sub"), "", "", invalid, "0xB8860BFF"))
         end if
-        m.top.findNode("footer").text = "ParseJSON UAF em andamento · uid501 -> GhostLock -> superroot -> manager"
+        m.top.findNode("footer").text = T("inst_run_foot")
     else if st = "fallback" then
-        setViewHeader("MIRAGEM · INSTALADOR", "Fallback uid501 (sem GhostLock)", "Kernel/build fora de kernels.json: GhostLock bloqueado")
-        m.rows.Push(mkRow("Shell uid501 ativo na porta 2223", "PC: python3 tools/fallback_kernel.py --host " + m.tvIp + " --port 2223", "Verificar root", "inst_check_root", invalid, "0x2F7D5BFF"))
-        m.rows.Push(mkRow("Voltar aos metodos", "ParseJSON UAF / guia Ginga", "Voltar", "inst_menu", invalid, "0x4B3A55FF"))
-        m.top.findNode("footer").text = "Fallback uid501 2223 · sem GhostLock · colete kernel/update.roku e portar em docs/PORTING.md"
+        setViewHeader(T("inst_eyebrow"), T("inst_fb_title"), T("inst_fb_sub"))
+        m.rows.Push(mkRow(T("inst_fb_row"), "PC: python3 tools/fallback_kernel.py --host " + m.tvIp + " --port 2223", T("inst_check_root"), "inst_check_root", invalid, "0x2F7D5BFF"))
+        m.rows.Push(mkRow(T("inst_back_row"), T("inst_back_guide"), T("inst_back"), "inst_menu", invalid, "0x4B3A55FF"))
+        m.top.findNode("footer").text = T("inst_fb_foot")
     else if st = "unsupported" then
-        setViewHeader("MIRAGEM · INSTALADOR", "ParseJSON UAF bloqueado", "Sem alvo compativel (tabela + discovery high3)")
-        m.rows.Push(mkRow("Usar metodo Ginga", "instalador existente (Ginga/DTV Play + PC)", "Ver guia", "inst_show_ginga", invalid, "0x4B3A55FF"))
-        m.rows.Push(mkRow("Voltar aos metodos", "ParseJSON UAF / Ginga", "Voltar", "inst_menu", invalid, "0x4B3A55FF"))
-        m.top.findNode("footer").text = "Sem alvo ParseJSON para " + info.os + " build " + info.build + " · nada foi executado"
+        setViewHeader(T("inst_eyebrow"), T("inst_un_title"), T("inst_un_sub"))
+        m.rows.Push(mkRow(T("inst_un_row"), T("inst_un_row_sub"), T("inst_guide"), "inst_show_ginga", invalid, "0x4B3A55FF"))
+        m.rows.Push(mkRow(T("inst_back_row"), "ParseJSON UAF / Ginga", T("inst_back"), "inst_menu", invalid, "0x4B3A55FF"))
+        m.top.findNode("footer").text = TF("inst_un_foot", { os: info.os, build: info.build })
     else if st = "error" then
-        setViewHeader("MIRAGEM · INSTALADOR", "Instalacao nao confirmada", "Veja o log; verifique se o root subiu antes de repetir")
-        m.rows.Push(mkRow("Verificar root agora", "GET 8090/api/status; se root:true abre o manager", "Verificar", "inst_check_root", invalid, "0x2F7D5BFF"))
-        m.rows.Push(mkRow("Voltar aos metodos", "ParseJSON UAF / Ginga", "Voltar", "inst_menu", invalid, "0xA3505FFF"))
-        m.top.findNode("footer").text = "Erro/timeout no instalador · root/superroot sao por sessao"
+        setViewHeader(T("inst_eyebrow"), T("inst_err_title"), T("inst_err_sub"))
+        m.rows.Push(mkRow(T("inst_err_row"), T("inst_err_row_sub"), T("inst_check"), "inst_check_root", invalid, "0x2F7D5BFF"))
+        m.rows.Push(mkRow(T("inst_back_row"), "ParseJSON UAF / Ginga", T("inst_back"), "inst_menu", invalid, "0xA3505FFF"))
+        m.top.findNode("footer").text = T("inst_err_foot")
     end if
     renderRows(3)
     lb = m.top.findNode("instLog")
@@ -5815,7 +5478,7 @@ sub renderInstallerView()
 end sub
 
 sub installCheckRootAction()
-    instLogLine("Verificando root em 127.0.0.1:8090/api/status...")
+    instLogLine(T("inst_chk_status"))
     lb = m.top.findNode("instLog")
     if lb <> invalid then lb.text = m.installer.logText
     queueRootCheck()
@@ -5858,6 +5521,15 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     end if
 
     if m.view = "installer" then
+        if key = "options" then
+            ' Ajustes so existe depois do root: aqui a tecla * troca o idioma.
+            if m.installer.stage = "running" then return true
+            toggleLang()
+            renderInstallerView()
+            updateHeader()
+            updateFocusVisual()
+            return true
+        end if
         if key = "replay" then
             if m.installer.stage <> "running" then installCheckRootAction()
             return true

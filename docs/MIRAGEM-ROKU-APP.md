@@ -27,7 +27,7 @@ O **Miragem Studio 1.0.11** (PC Windows `.exe`/portátil; APK Android e builds
 desktop pelos workflows) instala esse ZIP pelo portal dev Digest e tem o mesmo
 ZIP embutido — links em `docs/QUICKSTART.md` §1, `docs/INSTALL.md` §1 e
 `docs/STUDIO.md` §4. i18n PT-BR/EN/ES no Studio; no app Roku o idioma é
-automático pela TV (`GetCurrentLocale`: `pt*` → PT, outro → EN).
+automático pela TV (`GetCurrentLocale`: `pt*` → PT, `es*` → ES, outro → EN).
 
 ## Correção 1.0.11 / Studio 1.0.11 — issue #2: HTTP 403 em `/query/apps` (Control by mobile apps)
 
@@ -302,9 +302,9 @@ overlay.
     `bin/store-index.json`.
 - **Idioma automático da TV**: `config.json` com `"lang": "auto"`; no boot
   `roDeviceInfo.GetCurrentLocale()` (OS 15.0.4) — locale iniciado por `pt`
-  (`pt_BR`, `pt`, `pt-br` etc.) → **Português**, qualquer outro →
+  (`pt_BR`, `pt`, `pt-br` etc.) → **Português**, `es*` → **Espanhol**, outro →
   **Inglês**. Em Ajustes › `Idioma / Language` o usuário alterna
-  `AUTO → PT → EN → AUTO`; override manual salvo em `langMode` no
+  `AUTO → PT → EN → ES → AUTO` (no instalador, tecla `*`); override manual salvo em `langMode` no
   `roRegistrySection("Miragem")`. A chave antiga `lang` do registry é
   ignorada para o default permanecer automático. A tela mostra
   `Automático · detectado pt_BR → PT`.
@@ -416,8 +416,8 @@ instalação real.
 - `/api/apps` roda `apps.sh status`/`list-slots` e pode levar ~8–10 s na TV;
   por isso o timeout é 70 s e a atualização do estado instalado aparece alguns
   segundos após abrir a Loja ou concluir uma ação.
-- Alguns textos de rodapé/rótulos técnicos do manager continuam em PT quando o
-  idioma está em EN (telas/mensagens principais traduzidas).
+- Mensagens vindas do `miragemd`/`apps.sh`, o `after.log` e os diagnósticos
+  `dyn*` continuam em PT em qualquer idioma.
 - `KeyboardDialog` neste firmware não fecha com `Back` (use `Cancelar`).
 - `studio/www/assets/logo-roku.png` é derivado de
   `apps/miragem-roku/images/logo.png` pelo `studio/scripts/prepare-web.mjs`;

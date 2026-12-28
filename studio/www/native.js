@@ -26,10 +26,10 @@ async function invoke(method, params = {}) {
   if (electron) return electron.call(method, { ...(params || {}), __locale: getLocale() });
   if (cap) {
     const fn = cap[method];
-    if (typeof fn !== 'function') throw new Error('plugin Android sem metodo ' + method);
+    if (typeof fn !== 'function') throw new Error(t('nativeErrNoMethod', { method }));
     try { return await fn.call(cap, params); } catch (e) { throw pluginErr(e); }
   }
-  throw new Error('metodo nativo indisponivel neste ambiente: ' + method);
+  throw new Error(t('nativeErrUnavailable', { method }));
 }
 
 async function webFetchHttp({ method = 'GET', url, headers = {}, bodyBase64, timeoutMs = 15000 }) {
@@ -118,7 +118,7 @@ const transport = {
   async scan(params) {
     if (electron) return invoke('scan', params);
     if (cap) { try { const r = await cap.scan({ hostsJson: JSON.stringify(params.hosts || []), portsJson: JSON.stringify(params.ports || []), timeoutMs: params.timeoutMs || 350 }); return (r && r.open) || []; } catch (e) { throw pluginErr(e); } }
-    throw new Error('scan de LAN disponivel apenas no app PC/Android');
+    throw new Error(t('nativeErrScanOnlyApp'));
   },
   async localAddresses() {
     if (electron) return invoke('localAddresses', {});
@@ -186,15 +186,15 @@ const transport = {
     return { platform: 'web', version: '1.1.2', os: navigator.platform || 'web' };
   },
   async startServers(params) {
-    if (!electron) throw new Error('iniciar servidores locais esta disponivel apenas no app de PC');
+    if (!electron) throw new Error(t('nativeErrServersOnlyPc'));
     return invoke('startServers', params);
   },
   async runFallbackKernel(params) {
-    if (!electron) throw new Error('fallback_kernel.py local esta disponivel apenas no app de PC');
+    if (!electron) throw new Error(t('nativeErrFallbackOnlyPc'));
     return invoke('runFallbackKernel', params);
   },
   async openGingaInstaller() {
-    if (!electron) throw new Error('abrir installer local esta disponivel apenas no app de PC');
+    if (!electron) throw new Error(t('nativeErrInstallerOnlyPc'));
     return invoke('openGingaInstaller', {});
   },
 };

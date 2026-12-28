@@ -4,6 +4,12 @@ Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 O projeto usa versionamento semântico; cada tag `vX.Y.Z` deste repositório
 corresponde a um estado testado no H536X (Roku OS 15.0.4.5537).
 
+## Não lançado — app Roku em PT/EN/ES
+
+- **App Roku:** instalador, rodapés, dicas e erros locais, antes fixos em PT, agora seguem o idioma; espanhol novo; textos em `components/i18n/<idioma>.brs`; tecla `*` troca o idioma no instalador. Lógica de descoberta/GhostLock inalterada. **Não testado em TV.**
+- **Studio:** erros do `native.js` traduzidos; ZIP embutido regenerado.
+- **CI:** `tools/check_roku_i18n.mjs` confere chaves, marcadores e textos fixos.
+
 ## v1.1.2 — app Roku 1.2.11 + Studio 1.1.2 (2026-12-27)
 
 - **Studio 1.1.2 (Android `versionCode 15`/`versionName 1.1.2`):** passa a embutir o app Roku **1.2.11** (`studio/www/resources/miragem-roku.zip`, 3.613.949 B, md5 `5106eb3c65fbd58c17b1efdec0c0c0ad`), corrigindo o downgrade automático que o Studio 1.1.1 (release v1.1.1, embutido 1.2.10) fazia em TVs OS 16.0.4. `APP_VERSION=1.1.2`, `MIRAGEM_APP_VERSION=1.2.11`.

@@ -96,6 +96,7 @@ test('Privacy ELF: manager /api/privacy e UI MiragemScene', () => {
     'privacy_elf_shape', 'requer superroot ativo', 'priv_legacy', 'priv_conf_en',
   ]) assert.ok(c.includes(s), `miragemd.c sem ${s}`);
   const brs = read('apps/miragem-roku/components/MiragemScene.brs');
+  const strings = ['pt', 'en', 'es'].map((l) => read(`apps/miragem-roku/components/i18n/${l}.brs`));
   for (const s of [
     'queuePrivacy', 'handlePrivacyResult', 'privacySummaryText', 'privacyRowAction',
     '/api/privacy', 'settings_privacy', 'pv_refresh', 'pv_enable', 'pv_disable',
@@ -103,8 +104,7 @@ test('Privacy ELF: manager /api/privacy e UI MiragemScene', () => {
   ]) assert.ok(brs.includes(s), `MiragemScene sem ${s}`);
   for (const key of ['set_privacy', 'pv_btn_enable', 'pv_btn_disable', 'pv_toast_enabled',
     'pv_toast_disabled', 'pv_requires_root', 'pv_unsupported_body']) {
-    const n = (brs.match(new RegExp('\\b' + key + ':', 'g')) || []).length;
-    assert.ok(n >= 2, `${key} deve existir em PT e EN`);
+    assert.ok(strings.every((s) => new RegExp('\\b' + key + ':').test(s)), `${key} deve existir em PT, EN e ES`);
   }
   assert.ok(brs.includes('/api/privacy'), 'app fala com o manager, nao escreve em /nvram');
 });

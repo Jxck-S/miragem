@@ -1,5 +1,6 @@
 ' HTTP assincrono em Task: GET/POST (string), GET para arquivo e POST de arquivo
 ' (download/upload binario da Loja) com timeout configuravel.
+' Erros locais saem como chave err_*; a MiragemScene traduz.
 
 sub init()
     m.top.functionName = "doRequest"
@@ -20,7 +21,7 @@ function doRequest() as Object
     }
     url = m.top.url
     if url = invalid or url = "" then
-        res.error = "URL vazia"
+        res.error = "err_url_empty"
         m.top.payload = res
         return res
     end if
@@ -44,7 +45,7 @@ function doRequest() as Object
     if op = "getfile" then
         path = m.top.filePath
         if path = invalid or path = "" then
-            res.error = "arquivo de destino vazio"
+            res.error = "err_dest_empty"
             m.top.payload = res
             return res
         end if
@@ -52,7 +53,7 @@ function doRequest() as Object
     else if op = "postfile" then
         path = m.top.filePath
         if path = invalid or path = "" then
-            res.error = "arquivo de origem vazio"
+            res.error = "err_src_empty"
             m.top.payload = res
             return res
         end if
@@ -70,7 +71,7 @@ function doRequest() as Object
     end if
 
     if not sent then
-        res.error = "falha ao iniciar requisicao"
+        res.error = "err_request_start"
         m.top.payload = res
         return res
     end if
