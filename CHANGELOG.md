@@ -4,6 +4,15 @@ Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 O projeto usa versionamento semântico; cada tag `vX.Y.Z` deste repositório
 corresponde a um estado testado no H536X (Roku OS 15.0.4.5537).
 
+## v1.1.2 — app Roku 1.2.11 + Studio 1.1.2 (2026-12-27)
+
+- **Studio 1.1.2 (Android `versionCode 15`/`versionName 1.1.2`):** passa a embutir o app Roku **1.2.11** (`studio/www/resources/miragem-roku.zip`, 3.613.949 B, md5 `5106eb3c65fbd58c17b1efdec0c0c0ad`), corrigindo o downgrade automático que o Studio 1.1.1 (release v1.1.1, embutido 1.2.10) fazia em TVs OS 16.0.4. `APP_VERSION=1.1.2`, `MIRAGEM_APP_VERSION=1.2.11`.
+- **App Roku 1.2.11:** Privacy ELF nativo integrado (`miragem-privacy` 2.0.0, `/nvram/miragem/autostart.conf`, `GET/POST /api/privacy`), Ajustes com Privacy e root persistente V2, janela quieta `quietTicks` para AEH.
+- **Alvos:** H536X 15.0.4.5537 (v1 legacy), H536X 15.3.4.2402 (v2 CMA), 3940X2 16.0.4.853 (`classic`), 3930BR 16.0.4.853 AEH (`classic` + `stamp_shift=0`, superroot/persistência V2 validados); experimentais fora do catálogo normal: 4850X 16.0.4.853 e 3941X 16.0.4.853 (`dance_mode=helper`, validação parcial, `lock_optional:false`).
+- **Autoport/GhostLock/matching:** high-base `0xc0` (PR #6), `dance_mode=helper` com fd fix/gate e fallback `/proc/cpuinfo` (PR #7), colisão de sufixo `04E00853A` exige build completo, alvos experimentais ocultos do catálogo normal (PR #8/#10).
+- **CI:** `check.yml` gera o ZIP antes de `test_release_split.py`; builds Electron completos só em `main`/manual; workflows com `permissions: contents: read` e `concurrency`.
+- **Artefatos:** app ZIP `miragem-roku.zip` 3.613.949 B md5 `5106eb3c65fbd58c17b1efdec0c0c0ad` SHA256 `d4b1ab2c4a7ca2a458938c35b948a8f5a32435b368618814fb6003bdfd2b06df`; Studio Windows/Android gerados pelos workflows da release; `site/index.html` e `dist/` regenerados (`build_site`/`build`/`check_site` OK); testes Python, Studio (**88 pass/1 skip/0 fail** no Linux) e instalador verdes.
+
 ## Não lançado — fechamento 3930BR 16.0.4.853 AEH: superroot, fluxo padrão app 1.2.11 e persistência V2 (2026-12-25)
 
 - **`srpatch` AEH (musl static `797de4f9c46861589001ef0be583af57`, 150.836 B):** cada dança GhostLock em `stamp_shift=0` roda em processo filho (`ghost_dance_one` em `srpatch_soft.c`), corrigindo duas danças sequenciais na mesma task (`step` = pré-primitiva `kread2` + `kwrite`); `restore` agora repõe `chroot_deny_sysctl=1` antes de `grsec_lock=1` (bug que deixava o flag em 0). Observação: `srpatch w <addr> 1` não é seguro (teste malformado causou reboot); restauração deve usar `restore`/sysctl.
