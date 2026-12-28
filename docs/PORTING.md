@@ -288,7 +288,7 @@ o app do instalador estiver aberto; reiniciar a TV apaga root/shell/manager
 O Miragem é feito para TVs Roku no **Roku OS 15.0.4**, por dois caminhos
 independentes do kernel: **com Ginga/DTV Play** (entrypoint original, Brasil)
 ou **sem Ginga**, pelo app **ParseJSON UAF** (`miragem-roku.zip` no slot `dev`,
-dev mode/sideload; `Miragem 1.2.10`). O que é compartilhado entre os aparelhos:
+dev mode/sideload; `Miragem 1.2.11`). O que é compartilhado entre os aparelhos:
 
 | Parte | Compartilhado? |
 |---|---|
@@ -590,7 +590,7 @@ Regras do teste:
 
 - **Não reinicie a TV.** No fluxo padrão o root não é persistente (veja `docs/RE.md`) e o reboot
   apaga o root e o estado da sessão. Teste tudo numa sessão só. (O root
-  persistente V2 opcional — Miragem v1.1.1/Studio 1.1.1, H536X 15.0.4.5537
+  persistente V2 opcional — Miragem v1.1.2/Studio 1.1.2, H536X 15.0.4.5537
   legacy validado e H536X 15.3.4.2402 runtime-config/experimental validado em
   reboot real — é uma exceção; veja [`PERSISTENCE.md`](PERSISTENCE.md), e não
   o use em kernel/build novo sem revalidar.)
@@ -617,8 +617,8 @@ Regras do teste:
   startup do Miragem (reaplicada a cada boot; `/nvram/miragem/srpatch` é só o
   binário persistido, o estado do grsec não persiste entre reboots). O root
   persistente V2 opcional (`tools/root_persist.sh`, H536X 15.0.4.5537 legacy
-  ou 15.3.4.2402 runtime-config experimental, Miragem v1.1.1/Studio 1.1.1,
-  app Roku 1.2.10) apenas automatiza o boot dessa cadeia — veja
+  ou 15.3.4.2402 runtime-config experimental, Miragem v1.1.2/Studio 1.1.2,
+  app Roku 1.2.11) apenas automatiza o boot dessa cadeia — veja
   [`PERSISTENCE.md`](PERSISTENCE.md).
 - **Não** commite firmware, `.pkg`/`.jwt`, chaves, certificados, dumps ou
   credenciais. O `.gitignore` cobre os binários, mas revise o `git status`.

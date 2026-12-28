@@ -17,16 +17,16 @@ persistência V2 runtime-config/experimental); para o **Roku Express 4K
 e para o **Roku Express 3930BR/3930X** em **16.0.4.853** (`AEH.04E00853A`,
 `4.9.185-grsec`, `stamp_mode=classic` + `stamp_shift=0`) validação completa
 (read/root/chroot-escape/superroot, fluxo padrão do app 1.2.11 e persistência
-V2 `MODE=experimental` em 2 reboots controlados); e o **Roku Express 4K+
-3941X** em **16.0.4.853** (`CRH.04E00853A`) entra como alvo **experimental**,
+V2 `MODE=experimental` em 2 reboots controlados); e os **Roku Ultra 4850X/4850R** (`G6H.04E00853A`) e **Roku Express 4K+
+3941X** (`CRH.04E00853A`) em **16.0.4.853** entram como alvos **experimentais**,
 fora do catálogo normal (ver §2). Outras builds entram como novas
 entradas em `kernels.json` (basta portar o GhostLock — `docs/PORTING.md`, com
 autoport via uid 501); até lá, o app/instalador deve recusar o GhostLock em
 kernel desconhecido (e o app ParseJSON abre o fallback uid 501 `u501sh` 2223
 para coleta/port).
 
-> O root persistente pós-boot V2 (**Miragem v1.1.1 / Studio 1.1.1 — em
-> app Roku 1.2.10)** foi validado em reboot real na H536X 15.0.4.5537
+> O root persistente pós-boot V2 (**Miragem v1.1.2 / Studio 1.1.2 — em
+> app Roku 1.2.11)** foi validado em reboot real na H536X 15.0.4.5537
 > (`4.9.118`/`04E05537A`, `MODE=validated` **GhostLock v1 legacy**) e na
 > **H536X 15.3.4.2402** (`4.9.118`/`34E02402A`, `MODE=experimental`
 > runtime-config com `target.env` v2); `boot.sh` valida kernel/build/MD5 e
@@ -450,7 +450,7 @@ loga o motivo e segue com `roDeviceInfo.GetOSVersion()` (que na TV retorna
 - `kernels.json` é a **fonte de verdade** para novas builds; o bloco
   `superroot` (base do grsec + `grsec_lock` + flags + `lock_optional`) é
   **obrigatório** junto com os offsets do root.
-- O app Roku 1.2.10 seleciona o alvo por kernel/build e **sempre** grava/instala
+- O app Roku 1.2.11 seleciona o alvo por kernel/build e **sempre** grava/instala
   `target.env`/`target.json` do alvo escolhido: na H536X 15.0.4.5537 usa o v1
   legacy (`ghostlock_version=1`, sem campos v2) + binários/`after_root.sh`
   legacy 1.2.0; na H536X 15.3.4.2402 gera o v2 (`ghostlock_version=2` + os 5
@@ -462,7 +462,7 @@ loga o motivo e segue com `roDeviceInfo.GetOSVersion()` (que na TV retorna
   (`K_INIT_CRED`, `K_TCPWMEM_DATA`, ...). Trocar a tabela exige recompilar o
   RLD; ainda **não** existe um passo de build que leia `kernels.json`
   automaticamente para gerar o binário.
-- **App Roku `Miragem 1.2.10` (ParseJSON UAF):** depois do shell uid 501, o app
+- **App Roku `Miragem 1.2.11` (ParseJSON UAF):** depois do shell uid 501, o app
   confere kernel/build/OS na TV contra `kernels.json` (veja §1.3) e, em
   mismatch, **não roda o GhostLock**; sobe `u501sh` 2223 para o PC coletar/port
   com `tools/fallback_kernel.py`.
