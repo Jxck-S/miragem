@@ -416,8 +416,8 @@ instalação real.
 - `/api/apps` roda `apps.sh status`/`list-slots` e pode levar ~8–10 s na TV;
   por isso o timeout é 70 s e a atualização do estado instalado aparece alguns
   segundos após abrir a Loja ou concluir uma ação.
-- Mensagens vindas do `miragemd`/`apps.sh`, o `after.log` e os diagnósticos
-  `dyn*` continuam em PT em qualquer idioma.
+- O `after.log`, os arquivos de log da TV e os `print` do console continuam em
+  PT em qualquer idioma.
 - `KeyboardDialog` neste firmware não fecha com `Back` (use `Cancelar`).
 - `studio/www/assets/logo-roku.png` é derivado de
   `apps/miragem-roku/images/logo.png` pelo `studio/scripts/prepare-web.mjs`;

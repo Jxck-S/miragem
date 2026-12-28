@@ -32,7 +32,9 @@ jobs:
         run: node tools/check_site.mjs
 
       - name: Idiomas do app Roku
-        run: node tools/check_roku_i18n.mjs
+        run: |
+          node tools/check_roku_i18n.mjs
+          node tools/gen_phrases.mjs --check
 
       - name: Fluxo do instalador (linkedom)
         run: |

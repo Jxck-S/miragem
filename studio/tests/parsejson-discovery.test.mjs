@@ -180,7 +180,7 @@ test('descoberta ParseJSON (issue #3): diagnostico de alinhamento/leitura curta,
   assert.ok(brs.includes('sub dynFailSummary(st as Object, msg as String)'));
   const startInst = brs.slice(brs.indexOf('sub startParseJsonInstall()'));
   assert.ok(startInst.includes('stD["dynDiag"]'));
-  assert.ok(startInst.includes('instLogLine("  " + stD["dynDiag"][iD])'));
+  assert.ok(startInst.includes('instLogLine("  " + LM(stD["dynDiag"][iD]))'));
 
   // A descoberta nao pode ganhar escrita/GhostLock (Val("1") so resolve o binding
   // de strtod depois de ELF/GOT/libc validados; nao e escrita na GOT/kernel).

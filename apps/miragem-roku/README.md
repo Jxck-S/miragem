@@ -181,9 +181,12 @@ atualize outras TVs para 16.x.
   `en.brs` para `<id>.brs` (função `miragemStrings_<id>`), inclua o script em
   `MiragemScene.xml`, registre em `appLanguages()`/`stringsFor()` e crie
   `lang_<id>` em todos os arquivos. `node tools/check_roku_i18n.mjs` confere.
-- Continuam em PT: mensagens vindas do `miragemd`/`apps.sh`, o log
-  `after.log`, os `print` do console e os diagnósticos `dyn*` da descoberta
-  (código sensível ao heap, não alterado).
+- Mensagens que chegam em PT da TV (`miragemd`, `apps.sh`,
+  `root_persist_tv.sh`) e da descoberta são traduzidas só na exibição por
+  `LM()`, com `i18n/phrases.brs` (gerado: edite
+  `studio/www/core/phrases.js` e rode `node tools/gen_phrases.mjs`).
+- Continuam em PT: o `after.log` ao vivo, os arquivos de log da TV e os
+  `print` do console.
 
 ## Logo/identidade
 

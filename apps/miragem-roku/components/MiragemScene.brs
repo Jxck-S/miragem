@@ -44,6 +44,8 @@ sub init()
     m.storeUrl = m.defaultStore
     m.langMode = "auto"
     m.lang = "pt"
+    m.phrases = invalid
+    m.phrasesLang = ""
     m.locale = ""
     m.launchId = m.defaultLaunchId
     loadConfig()
@@ -315,6 +317,41 @@ function TF(k as String, vars as Object) as String
         r = subst(r, "{" + LCase(name) + "}", vars[name])
     end for
     return r
+end function
+
+' Mensagem que chega em PT da TV (miragemd/apps.sh) ou da descoberta, no idioma
+' atual (i18n/phrases.brs, frases mais longas primeiro). So para exibicao; nunca
+' chamar durante a descoberta/exploit.
+function LM(msg as String) as String
+    if m.lang = "pt" or msg = "" then return msg
+    if m.phrasesLang <> m.lang then
+        m.phrases = invalid
+        if m.lang = "en" then m.phrases = miragemPhrases_en()
+        if m.lang = "es" then m.phrases = miragemPhrases_es()
+        m.phrasesLang = m.lang
+    end if
+    if m.phrases = invalid then return msg
+    r = msg
+    for i = 0 to m.phrases.Count() - 2 step 2
+        src = m.phrases[i]
+        at = Instr(1, r, src)
+        while at > 0
+            after = at + Len(src)
+            if (isWordChar(Mid(r, after - 1, 1)) and isWordChar(Mid(r, after, 1))) or (at > 1 and isWordChar(Mid(r, at - 1, 1)) and isWordChar(Left(src, 1))) then
+                at = Instr(at + 1, r, src)
+            else
+                r = Left(r, at - 1) + m.phrases[i + 1] + Mid(r, after)
+                at = Instr(at + Len(m.phrases[i + 1]), r, src)
+            end if
+        end while
+    end for
+    return r
+end function
+
+function isWordChar(c as String) as Boolean
+    if c = "" then return false
+    u = UCase(c)
+    return (u >= "A" and u <= "Z") or (u >= "0" and u <= "9") or u = "_"
 end function
 
 sub toggleLang()
@@ -1093,7 +1130,7 @@ sub processResponse(req as Object, res as Object)
             if j <> invalid and jsonFlag(j, "ok") then
                 out = getStr(j, "output")
                 if act = "query" then
-                    if out = "" then out = "(vazio)"
+                    if out = "" then out = T("empty_lc")
                     showModal(T("ctrl_query_title"), tailText(out, 3000), T("modal_hint"))
                 else if act = "launch" then
                     id = getStr(req.extra, "id")
@@ -2214,14 +2251,14 @@ sub renderStore()
         m.rows.Push(mkRow(m.storeOpMsg, bsub, "", "", invalid, "0xB8860BFF"))
     end if
     if m.storeFeedback <> "" then
-        m.rows.Push(mkRow(T("store_ok_title"), clip(m.storeFeedback, 150), "", "", invalid, "0x2F7D5BFF"))
+        m.rows.Push(mkRow(T("store_ok_title"), clip(LM(m.storeFeedback), 150), "", "", invalid, "0x2F7D5BFF"))
     end if
     if m.storeCatalog.Count() = 0 then
         if not m.storeLoaded then
             m.rows.Push(mkRow(T("loading"), hostOf(m.storeUrl), "", "", invalid, "0x4B3A55FF"))
             m.emptyText = T("loading")
         else
-            m.rows.Push(mkRow(T("store_offline"), hostOf(m.storeUrl) + " · " + m.storeError, T("retry"), "store_refresh", invalid, "0xA3505FFF"))
+            m.rows.Push(mkRow(T("store_offline"), hostOf(m.storeUrl) + " · " + LM(m.storeError), T("retry"), "store_refresh", invalid, "0xA3505FFF"))
         end if
     else
         metaName = T("store_title")
@@ -2248,7 +2285,7 @@ sub renderStore()
         end for
     end if
     if m.appError <> "" then
-        m.rows.Push(mkRow(T("store_fail_title"), clip(m.appError, 140), T("retry"), "store_refresh", invalid, "0xA3505FFF"))
+        m.rows.Push(mkRow(T("store_fail_title"), clip(LM(m.appError), 140), T("retry"), "store_refresh", invalid, "0xA3505FFF"))
     end if
     renderRows(m.maxRows)
     m.top.findNode("footer").text = T("store_title") + ": " + hostOf(m.storeUrl) + " · " + Str(storeAppCount()).Trim() + " apps · " + TF("apps_installed", { n: Str(installedCount()).Trim() })
@@ -2363,7 +2400,7 @@ sub renderSystem()
                 if lev = "ok" then col = "0x2F7D5BFF"
                 if lev = "warn" then col = "0xB8860BFF"
                 if lev = "fail" then col = "0xA3505FFF"
-                m.rows.Push(mkRow(getStr(c, "name"), getStr(c, "detail"), UCase(lev), "", invalid, col))
+                m.rows.Push(mkRow(LM(getStr(c, "name")), LM(getStr(c, "detail")), UCase(lev), "", invalid, col))
             end for
         end if
     end if
@@ -2569,13 +2606,13 @@ end sub
 
 function privacySummaryText() as String
     if m.pvLoading then return T("pv_loading")
-    if m.pvError <> "" and m.pvStatus = invalid then return T("pv_error") + ": " + clip(m.pvError, 80)
+    if m.pvError <> "" and m.pvStatus = invalid then return T("pv_error") + ": " + clip(LM(m.pvError), 80)
     if m.pvStatus = invalid then return T("pv_pending")
     if not jsonFlag(m.pvStatus, "ok") then
         e = firstStr(m.pvStatus, ["error", "msg"])
         if e = "" then e = m.pvError
         if e = "" then e = T("pv_error")
-        return clip(T("pv_error") + ": " + e, 170)
+        return clip(T("pv_error") + ": " + LM(e), 170)
     end if
     st = getStr(m.pvStatus, "state")
     bootOn = jsonFlag(m.pvStatus, "boot_enabled")
@@ -2739,7 +2776,7 @@ end sub
 
 function rpSummaryText() as String
     if m.rpLoading then return T("rp_loading")
-    if m.rpError <> "" then return T("rp_error") + ": " + clip(m.rpError, 80)
+    if m.rpError <> "" then return T("rp_error") + ": " + clip(LM(m.rpError), 80)
     if m.rpStatus = invalid then return T("rp_pending")
     ps = getStr(m.rpStatus, "persist_state")
     if ps = "" then ps = "not_installed"
@@ -2965,7 +3002,7 @@ sub activateRow(index as Integer)
     else if tag = "log_view" then
         if d <> invalid then
             txt = getStr(d, "text")
-            if txt = "" then txt = "(vazio)"
+            if txt = "" then txt = T("empty_lc")
             showModal(getStr(d, "name"), tailText(txt, 3600), T("modal_hint"))
         end if
     else if tag = "remote_key" then
@@ -3029,7 +3066,7 @@ sub showModal(title as String, body as String, hint as String)
     m.modalAction = ""
     m.modalData = invalid
     m.top.findNode("modalTitle").text = title
-    m.top.findNode("modalBody").text = body
+    m.top.findNode("modalBody").text = LM(body)
     if hint = "" then hint = T("modal_hint")
     m.top.findNode("modalHint").text = hint
     m.top.findNode("modal").visible = true
@@ -3053,7 +3090,10 @@ sub closeModal()
 end sub
 
 sub showToast(t as String)
-    m.top.findNode("toast").text = t
+    ' No instalador os toasts ja vem de T(); nao carregar a tabela de LM() antes do groom.
+    txt = t
+    if m.view <> "installer" then txt = LM(txt)
+    m.top.findNode("toast").text = txt
     m.top.findNode("toast").visible = true
     m.top.findNode("toastBg").visible = true
     m.toastTicks = 8
@@ -3449,7 +3489,7 @@ function deviceModelText(info as Object) as String
     toks = deviceModelTokens(info)
     nums = deviceModelNumberTokens(info)
     names = deviceModelNameTokens(info)
-    if toks.Count() = 0 then return "(vazio/generico)"
+    if toks.Count() = 0 then return T("dev_model_unknown")
     out = ""
     for each t in toks
         if out <> "" then out = out + "/"
@@ -5200,16 +5240,19 @@ sub startParseJsonInstall()
         resetInstallerLog()
         instLogLine(TF("log_un1", { dev: m.installer.deviceInfo }))
         if modelWarn <> "" then instLogLine(modelWarn)
-        if m.installer.discSummary <> "" then instLogLine(m.installer.discSummary)
+        if m.installer.discSummary <> "" then instLogLine(LM(m.installer.discSummary))
         stD = m.installer.disc
         if stD <> invalid and stD["dynDiag"] <> invalid then
             nD = stD["dynDiag"].Count()
             if nD > 0 then
                 for iD = 0 to nD - 1
-                    if iD >= nD - 8 then instLogLine("  " + stD["dynDiag"][iD])
+                    if iD >= nD - 8 then instLogLine("  " + LM(stD["dynDiag"][iD]))
                 end for
             end if
         end if
+        ' Libera a tabela: uma nova tentativa nao deve comecar com ela no heap.
+        m.phrases = invalid
+        m.phrasesLang = ""
         instLogLine(T("log_un2"))
         instLogLine(T("log_un3"))
         renderInstallerView()

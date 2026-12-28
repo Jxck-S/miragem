@@ -654,6 +654,8 @@ pre.logs{margin:0;padding:12px 14px;border-radius:12px;background:rgba(30,22,36,
       sr_confirm:"apply superroot?", sr_applying:"applying…", sr_done:"superroot applied",
       sr_fail:"apply failed", sr_restored:"flags restored", sr_nobinary:"srpatch missing at /tmp/srpatch",
       sr_unavailable:"unavailable", sr_no_lock:"this kernel does not declare lock_optional; use \"races\"",
+      sr_unsupported:"kernel has no superroot (not ported) — blocked",
+      sr_mismatch:"build/kernel does not match the target — blocked",
       rt_eyebrow:"Session (runtime)",
       za_row:"Custom app (ZIP)", za_off:"no ZIP staged · use tools/zipapp.sh push",
       za_staged:"ZIP staged for {slot} · {kb} KB · not applied",
@@ -800,6 +802,198 @@ pre.logs{margin:0;padding:12px 14px;border-radius:12px;background:rgba(30,22,36,
   };
   if (!STR[lang]) lang = 'pt';
   function T(k){ return (STR[lang] && STR[lang][k]) || STR.pt[k] || k; }
+  /* <gen:phrases> gerado por tools/gen_phrases.mjs; edite studio/www/core/phrases.js */
+  var PHRASES = [
+    ["mecanismo de hook presente, mas sem payload/offsets derivados validos para este kernel/build (derive o port no Studio/autoport)","hook mechanism present, but no valid derived payload/offsets for this kernel/build (derive the port in Studio/autoport)","mecanismo de hook presente, pero sin payload/offsets derivados válidos para este kernel/build (deriva el port en Studio/autoport)"],
+    ["e screensaver/tema ativo (o Roku restaura o original); use Automatico ou um slot oculto seguro","is the active screensaver/theme (Roku restores the original); use Automatic or a safe hidden slot","es el protector/tema activo (Roku restaura el original); usa Automático o un slot oculto seguro"],
+    ["kernel/build nao validado; target.env/target.json derivados presentes (tentativa experimental)","kernel/build not validated; derived target.env/target.json present (experimental attempt)","kernel/build no validado; target.env/target.json derivados presentes (intento experimental)"],
+    ["e protegido/sistema (ROM ou critico); use MIRAGEM_FORCE_SLOT=1 se realmente quiser","is protected/system (ROM or critical); use MIRAGEM_FORCE_SLOT=1 if you really want it","está protegido/es de sistema (ROM o crítico); usa MIRAGEM_FORCE_SLOT=1 si realmente lo quieres"],
+    ["ausente na TV (store/packages ou apps/packages); rode install_manager.sh no PC","missing on the TV (store/packages or apps/packages); run install_manager.sh on the PC","ausente en la TV (store/packages o apps/packages); ejecuta install_manager.sh en el PC"],
+    ["mecanismo init/SharedObjectNumPages/shared_object_alloc ausente nesta TV/build","init/SharedObjectNumPages/shared_object_alloc mechanism missing on this TV/build","mecanismo init/SharedObjectNumPages/shared_object_alloc ausente en esta TV/build"],
+    ["kernel alvo sem superroot ou ghostlock_version invalida (nao portado)","target kernel has no superroot or invalid ghostlock_version (not ported)","kernel objetivo sin superroot o ghostlock_version no válida (no portado)"],
+    ["ja existe no Plugins (nao e deste app); rebooting/removendo primeiro","already exists in Plugins (not from this app); reboot/remove it first","ya existe en Plugins (no es de esta app); reinicia/quítalo primero"],
+    ["flags gravadas; reinicie a TV para o instalador subir","flags saved; restart the TV to start the installer","flags guardadas; reinicia la TV para que se inicie el instalador"],
+    ["nao consegui derivar runtime_id seguro para slot","could not derive a safe runtime_id for slot","no se pudo derivar un runtime_id seguro para el slot"],
+    ["model_ids ausente/invalido (modelo obrigatorio)","model_ids missing/invalid (model required)","model_ids ausente/no válido (modelo obligatorio)"],
+    ["nenhum slot seguro disponivel; informe slot via","no safe slot available; pass a slot via","ningún slot seguro disponible; indica un slot con"],
+    ["alvo sem endereco de lock; use por corridas","target has no lock address; use the race method","objetivo sin dirección de lock; usa el método por carreras"],
+    ["nao consegui criar diretorios de apps na TV","could not create app directories on the TV","no se pudieron crear los directorios de apps en la TV"],
+    ["helpers ausentes (rode install_manager.sh)","helpers missing (run install_manager.sh)","helpers ausentes (ejecuta install_manager.sh)"],
+    ["fbserve ausente (rode install_manager.sh)","fbserve missing (run install_manager.sh)","fbserve ausente (ejecuta install_manager.sh)"],
+    ["apps.sh ausente (rode install_manager.sh)","apps.sh missing (run install_manager.sh)","apps.sh ausente (ejecuta install_manager.sh)"],
+    ["alvo nao-legacy exige ghostlock_version=2","non-legacy target requires ghostlock_version=2","objetivo no legacy exige ghostlock_version=2"],
+    ["e legado 2222/2323 nao responderam uid=0","and legacy 2222/2323 did not answer uid=0","y legacy 2222/2323 no respondieron uid=0"],
+    ["origem do app ausente (pkg:/ ou dev.zip)","app source missing (pkg:/ or dev.zip)","origen de la app ausente (pkg:/ o dev.zip)"],
+    ["update.roku.com bloqueado em /etc/hosts","update.roku.com blocked in /etc/hosts","update.roku.com bloqueado en /etc/hosts"],
+    ["ELF ausente (re-stage rootpersist/root)","ELF missing (re-stage rootpersist/root)","ELF ausente (repite el staging de rootpersist/root)"],
+    ["confirme risco experimental para ativar","confirm the experimental risk to enable","confirma el riesgo experimental para activar"],
+    ["falha ao gerar/instalar bundle V2 (veja","failed to generate/install V2 bundle (see","no se pudo generar/instalar el bundle V2 (mira"],
+    ["stamp_mode invalido (use classic ou v2)","invalid stamp_mode (use classic or v2)","stamp_mode no válido (usa classic o v2)"],
+    ["nao consegui ler PluginOrder do LinkDB","could not read PluginOrder from LinkDB","no se pudo leer PluginOrder de LinkDB"],
+    ["nao existe no Plugins (use list-slots)","does not exist in Plugins (use list-slots)","no existe en Plugins (usa list-slots)"],
+    ["model_ids nao pode usar H000X generico","model_ids cannot use the generic H000X","model_ids no puede usar H000X genérico"],
+    ["nao consegui criar arquivo do pacote","could not create the package file","no se pudo crear el archivo del paquete"],
+    ["nao encontrado no Plugins em memoria","not found in in-memory Plugins","no encontrado en Plugins en memoria"],
+    ["processo Application nao encontrado","Application process not found","proceso Application no encontrado"],
+    ["build/kernel nao confere com o alvo","build/kernel does not match the target","build/kernel no coincide con el objetivo"],
+    ["nao consegui calcular md5 do pacote","could not compute the package md5","no se pudo calcular el md5 del paquete"],
+    ["falha extraindo target.json do alvo","failed to extract target.json for the target","no se pudo extraer target.json del objetivo"],
+    ["endereco de lock diferente do alvo","lock address differs from the target","dirección de lock distinta a la del objetivo"],
+    ["falha ao preparar zip da sessao em","failed to prepare session zip at","no se pudo preparar el zip de la sesión en"],
+    ["modelo incompativel com alvo H536X","model incompatible with H536X target","modelo incompatible con el objetivo H536X"],
+    ["target.env validated com campos v2","validated target.env has v2 fields","target.env validated con campos v2"],
+    ["stamp_shift invalido (use 0 ou 4)","invalid stamp_shift (use 0 or 4)","stamp_shift no válido (usa 0 o 4)"],
+    ["falha ao atualizar zip da sessao","failed to update session zip","no se pudo actualizar el zip de la sesión"],
+    ["falha ao ler PluginAttributes de","failed to read PluginAttributes of","no se pudo leer PluginAttributes de"],
+    ["overlay de plugins indisponivel","plugins overlay unavailable","overlay de plugins no disponible"],
+    ["falha ao gerar patch de memoria","failed to generate memory patch","no se pudo generar el parche de memoria"],
+    ["falha ao executar apps.sh na TV","failed to run apps.sh on the TV","no se pudo ejecutar apps.sh en la TV"],
+    ["defina ROKU_HOST com o IP da TV","set ROKU_HOST to the TV IP","define ROKU_HOST con la IP de la TV"],
+    ["falha ao preparar /tmp/miragem","failed to prepare /tmp/miragem","no se pudo preparar /tmp/miragem"],
+    ["remova antes de trocar de slot","remove it before changing slots","quítala antes de cambiar de slot"],
+    ["nao consegui montar overlay de","could not mount overlay for","no se pudo montar el overlay de"],
+    ["update.roku.com nao bloqueado","update.roku.com not blocked","update.roku.com no bloqueado"],
+    ["binario nao e arquivo regular","binary is not a regular file","el binario no es un archivo regular"],
+    ["restore_hook ausente em data/","restore_hook missing in data/","restore_hook ausente en data/"],
+    ["processo Application ausente","Application process missing","proceso Application ausente"],
+    ["nao criei /nvram/miragem/bin","could not create /nvram/miragem/bin","no se pudo crear /nvram/miragem/bin"],
+    ["nao consegui preparar LinkDB","could not prepare LinkDB","no se pudo preparar LinkDB"],
+    ["nao subiu (agente ausente?)","did not start (agent missing?)","no se inició (¿agente ausente?)"],
+    ["pacote invalido (nao e ZIP)","invalid package (not a ZIP)","paquete no válido (no es ZIP)"],
+    ["falha ao copiar pacote para","failed to copy package to","no se pudo copiar el paquete a"],
+    ["target.env experimental sem","experimental target.env is missing","target.env experimental sin"],
+    ["(H000X sozinho nao valida)","(H000X alone is not enough)","(H000X solo no valida)"],
+    ["hook externo; nao removido","foreign hook; not removed","hook externo; no eliminado"],
+    ["binario nao e ARM ET_EXEC","binary is not ARM ET_EXEC","el binario no es ARM ET_EXEC"],
+    ["program headers invalidos","invalid program headers","program headers no válidos"],
+    ["falha ao criar tmp config","failed to create temporary config","no se pudo crear la config temporal"],
+    ["falha ao instalar binario","failed to install binary","no se pudo instalar el binario"],
+    ["campo v2 ausente/invalido","v2 field missing/invalid","campo v2 ausente/no válido"],
+    ["manifest pos-copia falhou","post-copy manifest check failed","falló la verificación del manifest tras la copia"],
+    ["falha ao gravar as flags","failed to write the flags","no se pudieron guardar las flags"],
+    ["binario tamanho invalido","invalid binary size","tamaño del binario no válido"],
+    ["falha ao criar diretorio","failed to create directory","no se pudo crear el directorio"],
+    ["falha ao renomear config","failed to rename config","no se pudo renombrar la config"],
+    ["catalogo da loja ausente","store catalog missing","catálogo de la tienda ausente"],
+    ["falha ao gravar registro","failed to write registry entry","no se pudo guardar el registro"],
+    ["falha ao criar backup em","failed to create backup at","no se pudo crear el backup en"],
+    ["aviso falha ao restaurar","warning, failed to restore","aviso, no se pudo restaurar"],
+    ["boot.sh ausente em data/","boot.sh missing in data/","boot.sh ausente en data/"],
+    ["target.env validated sem","validated target.env is missing","target.env validated sin"],
+    ["restore_hook.sh invalido","invalid restore_hook.sh","restore_hook.sh no válido"],
+    ["kernels.json contem TODO","kernels.json contains TODO","kernels.json contiene TODO"],
+    ["home-lite nao instalado","home-lite not installed","home-lite no instalado"],
+    ["falha ao copiar binario","failed to copy binary","no se pudo copiar el binario"],
+    ["ja esta em uso pelo app","is already in use by app","ya está en uso por la app"],
+    ["patch de memoria falhou","memory patch failed","falló el parche de memoria"],
+    ["nao apareceu no Plugins","did not appear in Plugins","no apareció en Plugins"],
+    ["nao casa com target.env","does not match target.env","no coincide con target.env"],
+    ["requer root ativo agora","requires active root now","requiere root activo ahora"],
+    ["target.json contem TODO","target.json contains TODO","target.json contiene TODO"],
+    ["nao escrevi target.env","could not write target.env","no se pudo escribir target.env"],
+    ["binario owner invalido","invalid binary owner","owner del binario no válido"],
+    ["binario nao e ELF32 LE","binary is not ELF32 LE","el binario no es ELF32 LE"],
+    ["falha ao gravar config","failed to write config","no se pudo guardar la config"],
+    ["requer superroot ativo","requires active superroot","requiere superroot activo"],
+    ["falha ao gravar pacote","failed to write package","no se pudo guardar el paquete"],
+    ["ja registrado com slot","already registered with slot","ya registrada con el slot"],
+    ["falha ao enviar pacote","failed to send package","no se pudo enviar el paquete"],
+    ["falha ao instalar hook","failed to install hook","no se pudo instalar el hook"],
+    ["after_root.sh invalido","invalid after_root.sh","after_root.sh no válido"],
+    ["binario modo invalido","invalid binary mode","modo del binario no válido"],
+    ["falha ao abrir origem","failed to open source","no se pudo abrir el origen"],
+    ["binario runtime vazio","runtime binary is empty","binario runtime vacío"],
+    ["ja instalado no slot","already installed in slot","ya instalada en el slot"],
+    ["attr json restaurado","attr json restored","attr json restaurado"],
+    ["falha ao migrar para","failed to migrate to","no se pudo migrar a"],
+    ["id legacy inesperado","unexpected legacy id","id legacy inesperado"],
+    ["falha no stage (veja","staging failed (see","falló el staging (mira"],
+    ["sem LISTEN na porta","no LISTEN on port","sin LISTEN en el puerto"],
+    ["shell ativo na 2222","shell active on 2222","shell activo en 2222"],
+    ["invalido/divergente","invalid/mismatched","no válido/divergente"],
+    ["(hook nao alterado)","(hook unchanged)","(hook sin cambios)"],
+    ["falha ao criar tmp","failed to create temporary file","no se pudo crear el archivo temporal"],
+    ["diretorio invalido","invalid directory","directorio no válido"],
+    ["nao consegui criar","could not create","no se pudo crear"],
+    ["sem espaco em /tmp","no space left in /tmp","sin espacio en /tmp"],
+    ["ja em uso pelo app","already in use by app","ya en uso por la app"],
+    ["falha ao atualizar","failed to update","no se pudo actualizar"],
+    ["stage instalado em","stage installed at","stage instalado en"],
+    ["arquivos (esperado","files (expected","archivos (esperado"],
+    ["nenhum nameserver","no nameserver","ningún nameserver"],
+    ["catalogo: ausente","catalog: missing","catálogo: ausente"],
+    ["acao desconhecida","unknown action","acción desconocida"],
+    ["requer root ativo","requires active root","requiere root activo"],
+    ["app nao instalado","app not installed","app no instalada"],
+    ["Update bloqueado","Updates blocked","Actualizaciones bloqueadas"],
+    ["apps.sh: ausente","apps.sh: missing","apps.sh: ausente"],
+    ["id/kind invalido","invalid id/kind","id/kind no válido"],
+    ["depois do patch,","after the patch,","después del parche,"],
+    ["boot.sh invalido","invalid boot.sh","boot.sh no válido"],
+    ["action invalida","invalid action","acción no válida"],
+    ["script invalido","invalid script","script no válido"],
+    ["binario ausente","binary missing","binario ausente"],
+    ["status sem JSON","status returned no JSON","status sin JSON"],
+    ["falha ao gravar","failed to write","no se pudo guardar"],
+    ["falha ao limpar","failed to clean","no se pudo limpiar"],
+    ["falha ao enviar","failed to send","no se pudo enviar"],
+    ["falha extraindo","failed to extract","no se pudo extraer"],
+    ["nao e do 15.0.4","is not from 15.0.4","no es de 15.0.4"],
+    ["sensor ausente","no sensor","sensor ausente"],
+    ["corpo invalido","invalid body","cuerpo no válido"],
+    ["sem root na TV","no root on the TV","sin root en la TV"],
+    ["falha copiando","failed to copy","no se pudo copiar"],
+    ["em 127.0.0.1:","on 127.0.0.1:","en 127.0.0.1:"],
+    ["acao invalida","invalid action","acción no válida"],
+    ["slot invalido","invalid slot","slot no válido"],
+    ["path invalido","invalid path","path no válido"],
+    ["pacote do app","package for app","paquete de la app"],
+    ["md5 do zip em","md5 of the zip at","md5 del zip en"],
+    ["modo invalido","invalid mode","modo no válido"],
+    ["indisponivel","unavailable","no disponible"],
+    ["MB livres de","MB free of","MB libres de"],
+    ["url invalida","invalid url","url no válida"],
+    ["key invalida","invalid key","tecla no válida"],
+    ["em 0.0.0.0:","on 0.0.0.0:","en 0.0.0.0:"],
+    ["Temperatura","Temperature","Temperatura"],
+    ["Apps (Loja)","Apps (Store)","Apps (Tienda)"],
+    ["ainda ativo","still active","todavía activo"],
+    ["id invalido","invalid id","id no válido"],
+    ["sem memoria","out of memory","sin memoria"],
+    ["requer root","requires root","requiere root"],
+    ["H536X exige","H536X requires","H536X exige"],
+    ["nao confere","does not match","no coincide"],
+    ["MB em /tmp","MB in /tmp","MB en /tmp"],
+    ["Disco /tmp","Disk /tmp","Disco /tmp"],
+    ["instalado:","installed:","instalado:"],
+    ["id ausente","id missing","id ausente"],
+    ["bundle sem","bundle is missing","bundle sin"],
+    ["bundle com","bundle has","bundle con"],
+    ["catalogo:","catalog:","catálogo:"],
+    ["hash de","hash of","hash de"],
+    ["aviso:","warning:","aviso:"],
+    ["uso:","usage:","uso:"]
+  ];
+  /* </gen:phrases> */
+  // Mensagens do miragemd/apps.sh chegam em PT: traduz so' na exibicao.
+  function P(v){
+    var s = String(v == null ? '' : v), col = lang === 'en' ? 1 : (lang === 'es' ? 2 : 0);
+    if(!col) return s;
+    var W = /[0-9A-Za-z_\u00C0-\u00FF]/, i, at, pt, end;
+    for(i = 0; i < PHRASES.length; i++){
+      pt = PHRASES[i][0]; at = s.indexOf(pt);
+      while(at >= 0){
+        end = at + pt.length;
+        if((at && W.test(s.charAt(at - 1)) && W.test(pt.charAt(0))) || (W.test(pt.charAt(pt.length - 1)) && W.test(s.charAt(end)))){
+          at = s.indexOf(pt, at + 1);
+        } else {
+          s = s.slice(0, at) + PHRASES[i][col] + s.slice(end);
+          at = s.indexOf(pt, at + PHRASES[i][col].length);
+        }
+      }
+    }
+    return s;
+  }
   function Tf(k, vars){
     var s = T(k);
     if(!vars) return s;
@@ -829,7 +1023,7 @@ pre.logs{margin:0;padding:12px 14px;border-radius:12px;background:rgba(30,22,36,
   }
 
   function toast(t){
-    var el = $('#toast'); el.textContent = t; el.classList.add('on');
+    var el = $('#toast'); el.textContent = P(t); el.classList.add('on');
     clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove('on'); }, 2600);
   }
   function clock(){ $('#clock').textContent = new Date().toLocaleTimeString(lang==='en'?'en-US':(lang==='es'?'es-ES':'pt-BR'),{hour:'2-digit',minute:'2-digit'}); }
@@ -1102,8 +1296,8 @@ pre.logs{margin:0;padding:12px 14px;border-radius:12px;background:rgba(30,22,36,
       checks.forEach(function(c){
         var d = document.createElement('div'); d.className = 'row';
         d.innerHTML = '<i class="dot ' + levelDot(c.level) + '"></i>' +
-          '<div class="rc"><div class="rt">' + escHtml(c.name || c.id || '') + '</div>' +
-          '<div class="rs">' + escHtml(c.detail || '') + '</div></div>';
+          '<div class="rc"><div class="rt">' + escHtml(P(c.name || c.id || '')) + '</div>' +
+          '<div class="rs">' + escHtml(P(c.detail || '')) + '</div></div>';
         box.appendChild(d);
       });
       if(!checks.length) box.innerHTML = '<div class="empty">' + T('diag_summary') + ': —</div>';
@@ -1409,7 +1603,7 @@ pre.logs{margin:0;padding:12px 14px;border-radius:12px;background:rgba(30,22,36,
     st.appStatus = status;
     st.appInstalled = extractInstalled(status);
     st.appHelper = inf.helper !== false;
-    st.appMsg = inf.msg ? String(inf.msg) : '';
+    st.appMsg = inf.msg ? P(inf.msg) : '';
     st.appSlots = normalizeSlots(inf.slots);
     if(!st.appSlots.length && status && typeof status === 'object' && typeof status !== 'string'){
       st.appSlots = normalizeSlots(status.slots || status.available_slots || status.targets);
@@ -1442,7 +1636,8 @@ pre.logs{margin:0;padding:12px 14px;border-radius:12px;background:rgba(30,22,36,
   function errText(e){
     var m = (e && e.message) ? String(e.message) : String(e || '');
     m = m.replace(/^\s+|\s+$/g, '');
-    if(!m) m = 'erro';
+    m = P(m);
+    if(!m) m = T('op_fail');
     if(/Failed to fetch|NetworkError|Load failed|Network request failed/i.test(m)){
       return T('store_net_error') + ' (' + m + ')';
     }
@@ -1475,7 +1670,7 @@ pre.logs{margin:0;padding:12px 14px;border-radius:12px;background:rgba(30,22,36,
       }
     }catch(e){}
     msg = msg.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
-    return { raw:raw, msg:msg, already:already };
+    return { raw:raw, msg:P(msg), already:already };
   }
   function renderStore(){
     var list = $('#store-list'), inst = $('#store-installed'), state = $('#store-state'),
@@ -1958,7 +2153,7 @@ pre.logs{margin:0;padding:12px 14px;border-radius:12px;background:rgba(30,22,36,
         }).then(function(idx){
           return { repo:r, idx:idx };
         }).catch(function(e){
-          r._err = (e && e.message) ? String(e.message) : 'falha';
+          r._err = (e && e.message) ? String(e.message) : T('op_fail');
           return null;
         });
       });

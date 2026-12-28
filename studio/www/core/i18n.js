@@ -2,6 +2,7 @@
 import ptBR from './locales/pt-BR.js';
 import en from './locales/en.js';
 import es from './locales/es.js';
+import { localizeMessage } from './phrases.js';
 
 export const LOCALES = [
   { id: 'pt-BR', short: 'PT', label: 'Português (Brasil)' },
@@ -49,6 +50,9 @@ export function hasKey(key, locale = currentLocale) {
   return !!(d && Object.prototype.hasOwnProperty.call(d, key));
 }
 
+/** Mensagem que nasceu em PT (TV/engine) no idioma atual; ver phrases.js. */
+export function lm(msg) { return localizeMessage(msg, currentLocale); }
+
 /** Traduz chave com interpolacao {nome}. Fallback: locale atual -> pt-BR -> chave. */
 export function t(key, vars = null) {
   const dict = MESSAGES[currentLocale] || MESSAGES[DEFAULT_LOCALE];
@@ -56,7 +60,7 @@ export function t(key, vars = null) {
   if (s === undefined) s = MESSAGES[DEFAULT_LOCALE][key];
   if (s === undefined) s = key;
   if (vars && typeof s === 'string') {
-    s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : m));
+    s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined && vars[k] !== null ? lm(vars[k]) : m));
   }
   return s;
 }

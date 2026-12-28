@@ -7,6 +7,8 @@ corresponde a um estado testado no H536X (Roku OS 15.0.4.5537).
 ## Não lançado — app Roku em PT/EN/ES
 
 - **App Roku:** instalador, rodapés, dicas e erros locais, antes fixos em PT, agora seguem o idioma; espanhol novo; textos em `components/i18n/<idioma>.brs`; tecla `*` troca o idioma no instalador. Lógica de descoberta/GhostLock inalterada. **Não testado em TV.**
+- **Mensagens da TV e do engine:** textos PT do `miragemd`/`apps.sh`/`root_persist_tv.sh`, da descoberta dinâmica e do engine do Studio são traduzidos na exibição (`studio/www/core/phrases.js`, fonte única; `tools/gen_phrases.mjs` gera as cópias do app e do `manager.html`). Binários da TV inalterados.
+- **`manager.html`:** faltavam `sr_unsupported`/`sr_mismatch` em inglês.
 - **Studio:** erros do `native.js` traduzidos; ZIP embutido regenerado.
 - **CI:** `tools/check_roku_i18n.mjs` confere chaves, marcadores e textos fixos.
 

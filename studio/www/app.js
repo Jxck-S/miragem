@@ -1,6 +1,6 @@
 // app.js - UI compartilhada do Miragem Studio (Electron PC + Android Capacitor + Web fallback), com i18n PT-BR/EN/ES.
 import transport from './native.js';
-import { t, tn, setLocale, getLocale, detectLocale, applyStaticTranslations, LOCALES, STORAGE_KEY } from './core/i18n.js';
+import { t, tn, lm, setLocale, getLocale, detectLocale, applyStaticTranslations, LOCALES, STORAGE_KEY } from './core/i18n.js';
 import { base64ToBytes, bytesToBase64, utf8Encode, utf8Decode, md5, formatBytes } from './core/bytes.js';
 import { getDeviceInfo, getApps, getActiveApp, ecpKeypress, ecpLaunch, maskSerial, isEcpForbidden } from './core/ecp.js';
 import { probeDevice, rebuildChecks, scanSubnet, deriveSubnet, DEFAULT_PORTS, managerUrl, listApps } from './core/discovery.js';
@@ -44,7 +44,7 @@ function lsSet(key, val) { try { localStorage.setItem(key, String(val)); } catch
 let toastTimer = null;
 function toast(msg, kind = '') {
   const el = $('toast');
-  el.textContent = msg;
+  el.textContent = lm(msg);
   el.className = 'toast show ' + (kind || '');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.className = 'toast'; }, 3200);
@@ -149,12 +149,12 @@ function addGlobalLine(line) {
 }
 function log(msg, level = 'info') {
   const time = new Date().toLocaleTimeString(getLocale(), { hour12: false });
-  addGlobalLine({ time, msg: redactForLog(msg), level });
+  addGlobalLine({ time, msg: redactForLog(lm(msg)), level });
 }
 function sectionLog(elId, msg, level = 'info', echoGlobal = true) {
   const box = $(elId);
   if (box) {
-    const line = `[${new Date().toLocaleTimeString(getLocale(), { hour12: false })}] ${redactForLog(msg)}`;
+    const line = `[${new Date().toLocaleTimeString(getLocale(), { hour12: false })}] ${redactForLog(lm(msg))}`;
     const span = document.createElement('span');
     span.className = 'l-' + level;
     span.textContent = line + '\n';
@@ -527,7 +527,7 @@ async function doScan() {
   try {
     const res = await scanSubnet(transport, { base, ports: [8060, 8090], timeoutMs: 380 });
     bar.classList.remove('indeterminate'); bar.style.width = '100%';
-    if (!res.ok) { $('scan-results').innerHTML = `<div class="empty">${esc(res.error || t('scanFail'))}</div>`; toast(res.error || t('scanFail'), 'err'); return; }
+    if (!res.ok) { $('scan-results').innerHTML = `<div class="empty">${esc(lm(res.error) || t('scanFail'))}</div>`; toast(res.error || t('scanFail'), 'err'); return; }
     const secs = (res.elapsedMs / 1000).toFixed(1);
     log(tn('scanLogDoneOne', 'scanLogDoneMany', res.hosts.length, { n: res.hosts.length, s: secs }), 'ok');
     if (!res.hosts.length) { $('scan-results').innerHTML = `<div class="empty">${esc(t('scanNone'))}</div>`; return; }
@@ -1125,9 +1125,9 @@ function renderAnalysis(res) {
     cards.push(`<div class="kv full"><div class="k">${esc(t('anFullTitle'))}</div><div class="v">${esc(t('anFullBase', { base: res.full.base || '?', container: res.full.container || '?', origin: res.full.origin || '?' }))}</div></div>`);
     cards.push(`<div class="kv full"><div class="k">${esc(t('anFullOffsets'))}</div><div class="v">${esc(fmtOffs)}</div></div>`);
     cards.push(`<div class="kv full"><div class="k">${esc(t('anFullSuperroot'))}</div><div class="v">grsec_block=${esc(typeof sr.grsec_block === 'number' ? '0x' + (sr.grsec_block >>> 0).toString(16) : String(sr.grsec_block ?? '—'))} · grsec_lock=${esc(typeof sr.grsec_lock === 'number' ? '0x' + (sr.grsec_lock >>> 0).toString(16) : String(sr.grsec_lock ?? '—'))}${flags ? ' · ' + esc(t('anFullFlags')) + ': ' + esc(flags) : ''}</div></div>`);
-    if (sr.note) cards.push(`<div class="kv full"><div class="k">${esc(t('anFullEvidence'))}</div><div class="v">${esc(sr.note)}</div></div>`);
+    if (sr.note) cards.push(`<div class="kv full"><div class="k">${esc(t('anFullEvidence'))}</div><div class="v">${esc(lm(sr.note))}</div></div>`);
   }
-  if (res.notes?.length) cards.push(`<div class="kv full"><div class="k">${esc(t('anNotes'))}</div><div class="v"><ul class="notes-list">${res.notes.slice(0, 24).map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div></div>`);
+  if (res.notes?.length) cards.push(`<div class="kv full"><div class="k">${esc(t('anNotes'))}</div><div class="v"><ul class="notes-list">${res.notes.slice(0, 24).map((n) => `<li>${esc(lm(n))}</li>`).join('')}</ul></div></div>`);
   box.innerHTML = cards.join('') + stages;
   $('btn-file-save-report').classList.remove('hidden');
   $('btn-file-save-kernel').classList.toggle('hidden', !res.extractedBytes);
@@ -2092,7 +2092,7 @@ async function wizardScan() {
   $('wiz-scan-results').innerHTML = `<div class="empty">${esc(t('scanRunning'))}</div>`;
   try {
     const res = await scanSubnet(transport, { base, ports: [8060, 8090], timeoutMs: 380 });
-    if (!res.ok) { $('wiz-scan-results').innerHTML = `<div class="empty">${esc(res.error || t('scanFail'))}</div>`; return; }
+    if (!res.ok) { $('wiz-scan-results').innerHTML = `<div class="empty">${esc(lm(res.error) || t('scanFail'))}</div>`; return; }
     if (!res.hosts.length) { $('wiz-scan-results').innerHTML = `<div class="empty">${esc(t('scanNone'))}</div>`; return; }
     $('wiz-scan-results').innerHTML = res.hosts.map((h) => `<div class="scan-item" data-host="${esc(h.host)}"><div><b>${esc(h.host)}</b></div><div class="ports">${h.ecp ? t('scanPortsEcp') : ''}${h.ecp && h.manager ? ' · ' : ''}${h.manager ? t('scanPortsManager') : ''}${!h.ecp && !h.manager ? t('scanPortsOpen') : ''}</div></div>`).join('');
   } catch (e) { $('wiz-scan-results').innerHTML = `<div class="empty">${esc(t('scanError', { err: e.message || e }))}</div>`; }
@@ -2321,11 +2321,11 @@ function persistenceSummaryText() {
 function persistenceReasonText(cap) {
   if (!cap) return '';
   const vars = { kernel: cap.kernel || '?', build: cap.buildInfo || '?', target: cap.targetId || '?' };
-  if (cap.state === 'needs_port') return t('persistReasonNeedsPort', vars) + (cap.reason ? ` (${cap.reason})` : '');
-  if (cap.state === 'unsupported') return t('persistReasonUnsupported', vars) + (cap.reason ? ` (${cap.reason})` : '');
+  if (cap.state === 'needs_port') return t('persistReasonNeedsPort', vars) + (cap.reason ? ` (${lm(cap.reason)})` : '');
+  if (cap.state === 'unsupported') return t('persistReasonUnsupported', vars) + (cap.reason ? ` (${lm(cap.reason)})` : '');
   if (cap.state === 'experimental') return t('persistReasonExperimental', vars);
   if (cap.state === 'validated') return t('persistReasonValidated', vars);
-  return cap.reason || '';
+  return lm(cap.reason);
 }
 function renderPersistenceUi() {
   const info = $('persist-info');

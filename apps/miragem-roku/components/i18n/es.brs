@@ -195,6 +195,8 @@ function miragemStrings_es() as Object
         apps_installed: "{n} instaladas",
         store_fallback_local: "fallback local",
         kb_unavailable: "Teclado no disponible",
+        empty_lc: "(vacío)",
+        dev_model_unknown: "(vacío/genérico)",
         err_json: "JSON no válido",
         err_catalog: "catálogo no disponible",
         err_id: "id no válido",

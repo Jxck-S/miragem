@@ -43,7 +43,7 @@ async function webFetchHttp({ method = 'GET', url, headers = {}, bodyBase64, tim
     r.headers.forEach((v, k) => { h[k.toLowerCase()] = v; });
     return { status: r.status, statusText: r.statusText, headers: h, bodyBase64: bytesToBase64(new Uint8Array(ab)), url: r.url || url };
   } catch (e) {
-    throw new Error(e && e.name === 'AbortError' ? `timeout apos ${timeoutMs} ms` : (e.message || String(e)));
+    throw new Error(e && e.name === 'AbortError' ? t('nativeErrTimeout', { ms: timeoutMs }) : (e.message || String(e)));
   } finally { clearTimeout(timer); }
 }
 
@@ -70,7 +70,7 @@ function pickFileWeb({ multiple = false, filters = [], maxBytes = 300 * 1024 * 1
     input.addEventListener('change', async () => {
       const files = [];
       for (const f of Array.from(input.files || [])) {
-        if (f.size > maxBytes) { files.push({ name: f.name, size: f.size, error: `arquivo grande demais (${f.size} bytes)` }); continue; }
+        if (f.size > maxBytes) { files.push({ name: f.name, size: f.size, error: t('nativeErrFileTooBig', { size: f.size }) }); continue; }
         const ab = await f.arrayBuffer();
         const bytes = new Uint8Array(ab);
         files.push({ name: f.name, size: bytes.length, md5: md5(bytes), base64: bytesToBase64(bytes) });
@@ -106,9 +106,9 @@ const transport = {
     if (cap) { try { const p = { ...params, headersJson: JSON.stringify(params.headers || {}) }; return await cap.request(p); } catch (e) { throw pluginErr(e); } }
     return webFetchHttp(params);
   },
-  async tcpOpen(params) { if (!hasTcp) throw new Error('TCP nativo indisponivel (roda no app PC/Android)'); return invoke('tcpOpen', params); },
-  async tcpWrite(params) { if (!hasTcp) throw new Error('TCP nativo indisponivel'); return invoke('tcpWrite', params); },
-  async tcpRead(params) { if (!hasTcp) throw new Error('TCP nativo indisponivel'); return invoke('tcpRead', params); },
+  async tcpOpen(params) { if (!hasTcp) throw new Error(t('nativeErrNoTcp')); return invoke('tcpOpen', params); },
+  async tcpWrite(params) { if (!hasTcp) throw new Error(t('nativeErrNoTcp')); return invoke('tcpWrite', params); },
+  async tcpRead(params) { if (!hasTcp) throw new Error(t('nativeErrNoTcp')); return invoke('tcpRead', params); },
   async tcpClose(params) { if (!hasTcp) return true; return invoke('tcpClose', params); },
   async probePort(params) {
     if (electron) return invoke('probePort', params);

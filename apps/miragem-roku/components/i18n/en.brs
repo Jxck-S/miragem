@@ -195,6 +195,8 @@ function miragemStrings_en() as Object
         apps_installed: "{n} installed",
         store_fallback_local: "local fallback",
         kb_unavailable: "Keyboard unavailable",
+        empty_lc: "(empty)",
+        dev_model_unknown: "(empty/generic)",
         err_json: "invalid JSON",
         err_catalog: "catalog unavailable",
         err_id: "invalid id",

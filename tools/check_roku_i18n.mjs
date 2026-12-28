@@ -26,7 +26,7 @@ function parseTable(src) {
   return { table: out, dups };
 }
 
-const langs = fs.readdirSync(path.join(COMP, 'i18n')).filter((f) => f.endsWith('.brs')).map((f) => f.slice(0, -4)).sort();
+const langs = fs.readdirSync(path.join(COMP, 'i18n')).filter((f) => f.endsWith('.brs') && f !== 'phrases.brs').map((f) => f.slice(0, -4)).sort();
 const scene = read('MiragemScene.brs').replace(/^[ \t]*'.*$/gm, "'");
 const xml = read('MiragemScene.xml');
 const tables = {};
@@ -66,11 +66,14 @@ for (const m of scene.matchAll(/\bTF\("([a-z0-9_]+)", \{([^}]*)\}/g)) {
 for (const m of read('MiragemTask.brs').matchAll(/"(err_[a-z_]+)"/g)) if (!(m[1] in base)) errors.push(`MiragemTask: ${m[1]} nao existe`);
 
 // Texto fixo em pontos que vao para a tela. Diagnosticos tecnicos (dyn*) e print ficam de fora.
-const PT_WORDS = /[À-ú]|\b(nao|sem|para|falha|loja|modelo|alvo|instalador|metodo|verificar|voltar|iniciar|aguardando|avisos|livres|invalido|indisponivel)\b/i;
+const PT_WORDS = /[À-ú]|\b(nao|sem|para|falha|loja|modelo|alvo|instalador|metodo|verificar|voltar|iniciar|aguardando|avisos|livres|invalido|indisponivel|vazio|generico|nenhum)\b/i;
+let current = '';
 scene.split('\n').forEach((line, i) => {
   if (/^\s*('|print\b)/.test(line)) return;
-  if (!/(mkRow|showToast|showModal|showActionModal|setViewHeader|instLogLine|startFallback|addTile)\(|\.text = |(Error|Sub|msg|Txt|Act) = "/.test(line)) return;
-  if (/Discovery dinamica|leituras curtas/.test(line)) return;
+  const def = line.match(/^(?:sub|function) (\w+)/i);
+  if (def) current = def[1];
+  // dyn*: traduzido na exibicao por LM(); targetIds/candidatesText: so console.
+  if (/^(dyn|targetIds$|candidatesText$|isGenericModelToken$)/.test(current)) return;
   for (const s of line.split(/\bprint "/)[0].match(new RegExp(STR, 'g')) || []) if (PT_WORDS.test(s)) errors.push(`MiragemScene.brs:${i + 1}: texto fixo ${s}`);
 });
 
